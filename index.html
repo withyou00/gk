@@ -33,7 +33,13 @@ button:disabled{cursor:default}
 #vSide{background:#0e1248;border:3px solid var(--gold);border-radius:18px;padding:10px 22px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:center;text-align:center}
 #vSide .count{font-size:48px;font-weight:800;color:var(--gold)}
 #vSide .bars{height:130px}
-#join input,#join select{min-width:240px;text-align:center}
+.cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;width:100%;max-width:700px}
+.card{flex:1;min-width:260px;max-width:340px;background:#0c1040dd;border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:flex-start}
+.card input,.card select{text-align:center}
+.pin{font-size:28px!important;font-weight:800;letter-spacing:3px}
+#vRole.me{background:var(--gold);color:#140e00;border-radius:30px;padding:6px 18px}
+#home .logo{width:clamp(90px,18vh,190px);height:clamp(90px,18vh,190px)}
+#home h1{font-size:clamp(34px,6vw,60px)}
 .btn{background:linear-gradient(#27348f,#121954);border:2px solid var(--line);border-radius:40px;padding:10px 26px;font-weight:700}
 .btn:hover:not(:disabled){border-color:var(--gold)}
 .btn.gold{background:linear-gradient(#ffe08a,#e59a12);color:#1a1200;border-color:#fff2c4}
@@ -122,15 +128,25 @@ body.sideopen #stage{padding-bottom:44vh}
   <div class="logo" id="logo"></div>
   <h1 id="title"></h1>
   <p id="tagline"></p>
-  <label>ಸ್ಪರ್ಧಿಯ ಹೆಸರು<input type="text" id="player" maxlength="30" placeholder="ಹೆಸರು ಬರೆಯಿರಿ"></label>
-  <label>ವಿಷಯ<select id="topic"></select></label>
+  <div class="cards">
+    <div class="card">
+      <h2>📱 ಆಟಕ್ಕೆ ಸೇರಿ</h2>
+      <input type="text" id="jCode" class="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN">
+      <input type="text" id="jName" maxlength="20" placeholder="ನಿಮ್ಮ ಹೆಸರು" aria-label="ನಿಮ್ಮ ಹೆಸರು">
+      <button class="btn gold" id="jGo">ಸೇರಿ</button>
+    </div>
+    <div class="card" id="hostCard">
+      <h2>🎤 ಆಟ ನಡೆಸಿ</h2>
+      <input type="text" id="player" maxlength="30" placeholder="ಸ್ಪರ್ಧಿಯ ಹೆಸರು" aria-label="ಸ್ಪರ್ಧಿಯ ಹೆಸರು">
+      <select id="topic" aria-label="ವಿಷಯ"></select>
+      <button class="btn" id="openRoom">📡 ಇತರರನ್ನು ಸೇರಿಸಿ (PIN)</button>
+      <button class="btn gold" id="start">▶ ಆಟ ಆರಂಭಿಸಿ</button>
+    </div>
+  </div>
   <div class="row">
-    <button class="btn gold" id="start">▶ ಆಟ ಆರಂಭಿಸಿ</button>
-    <button class="btn" id="openRoom">📡 Room ತೆರೆಯಿರಿ</button>
-    <button class="btn" id="joinBtn">📺 ಸೇರಿ (ಸ್ಪರ್ಧಿ / ದೊಡ್ಡ screen)</button>
-    <button class="btn" id="openSet">⚙ ಸೆಟ್ಟಿಂಗ್ಸ್</button>
-    <button class="btn" id="full">⛶ ಪೂರ್ಣ ಪರದೆ</button>
-    <button class="btn" id="install">⬇ App Install</button>
+    <button class="btn small" id="openSet">⚙ ಸೆಟ್ಟಿಂಗ್ಸ್</button>
+    <button class="btn small" id="full">⛶ ಪೂರ್ಣ ಪರದೆ</button>
+    <button class="btn small" id="install">⬇ App Install</button>
   </div>
 </section>
 
@@ -161,20 +177,12 @@ body.sideopen #stage{padding-bottom:44vh}
   <div class="row"><button class="btn gold" id="again">ಮತ್ತೆ ಆಡಿ</button><button class="btn" id="toHome">ಮುಖಪುಟ</button></div>
 </section>
 
-<section id="join" class="center hide">
-  <h1 style="font-size:44px">📺 ಆಟಕ್ಕೆ ಸೇರಿ</h1>
-  <label>Room Code<input type="text" id="jCode" inputmode="numeric" maxlength="6"></label>
-  <label>ನೀವು ಯಾರು?<select id="jRole"><option value="player">ಸ್ಪರ್ಧಿ (PIN ಬೇಕು)</option><option value="viewer">ದೊಡ್ಡ screen (PIN ಬೇಡ)</option></select></label>
-  <label id="jPinWrap" class="hide">ಸ್ಪರ್ಧಿಯ PIN<input type="text" id="jPin" inputmode="numeric" maxlength="4"></label>
-  <label class="chk"><input type="checkbox" id="jSound"> ಈ device ನಲ್ಲಿ ಶಬ್ದ ಕೇಳಲಿ</label>
-  <div class="row"><button class="btn gold" id="jGo">ಸೇರಿ</button><button class="btn" id="jBack">ಹಿಂದೆ</button></div>
-</section>
-
 <section id="view" class="hide">
   <div class="row" style="width:100%;justify-content:space-between">
     <span class="muted" id="vStatus"></span>
     <div class="row"><button class="btn small" id="vSoundBtn"></button><button class="btn small" id="vFull">⛶</button><button class="btn small red" id="vLeave">✕</button></div>
   </div>
+  <b id="vRole"></b>
   <div id="vWait" class="center" style="min-height:70vh">
     <div class="logo" id="vLogo"></div><div style="font-size:70px" id="vIcon"></div>
     <h1 id="vTitle"></h1><p id="vText" style="font-size:22px"></p><p id="vAns" style="font-size:20px"></p>
@@ -2785,7 +2793,7 @@ function hush(){if(net)broadcast({t:"hush"});soundRun++;loopOn=null;[...playing]
 function warm(){if(!ctx())return;Object.keys(SCORE).concat("heart"+S.wait).reduce((p,k)=>p.then(()=>render(k)),Promise.resolve()).catch(e=>console.error(e))}
 
 /* ---------- screens ---------- */
-function show(id){["home","game","result","settings","join","view"].forEach(s=>$(s).classList.toggle("hide",s!==id));scrollTo(0,0)}
+function show(id){["home","game","result","settings","view"].forEach(s=>$(s).classList.toggle("hide",s!==id));scrollTo(0,0)}
 const topics=()=>S.topics;
 function fillSelect(sel,first){const v=sel.value;sel.replaceChildren(el("option",{value:"",textContent:first}),...topics().map(t=>el("option",{value:t,textContent:t})));sel.value=topics().includes(v)?v:""}
 function home(){
@@ -3114,18 +3122,20 @@ document.addEventListener("keydown",e=>{
   else if(k==="enter"){e.preventDefault();const b=$("actions").querySelector(".gold");if(b)b.click()}
 });
 
-/* ---------- three screens: host, contestant, viewers (PeerJS / WebRTC) ---------- */
-const PREFIX="shatadhipati-v1-";
+/* ---------- playing together: one PIN, any number of devices (PeerJS / WebRTC) ---------- */
+const PREFIX="shatadhipati-v2-";
 let net=null;      /* host side */
-let cli=null;      /* contestant or viewer side */
+let cli=null;      /* joined device */
 let wake=null;
 const stay=()=>{navigator.wakeLock?.request("screen").then(w=>wake=w).catch(()=>{})};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(net||cli))stay()});
 const rand=n=>String(Math.floor(Math.random()*9*10**(n-1))+10**(n-1));
 const peerOpts=()=>window.PEER_OPTS||{};
 const send=(c,m)=>{if(c.open)try{c.send(m)}catch(e){console.warn(e)}};
+/* stays the same when a phone reconnects, so the contestant remains the contestant */
+const myId=(()=>{let v;try{v=sessionStorage.getItem("shId")}catch(e){}if(!v){v=uid();try{sessionStorage.setItem("shId",v)}catch(e){}}return v})();
 
-/* what the other screens may see. The right answer is never part of this until it is revealed on screen. */
+/* what the other devices may see. The right answer is never part of this until it is revealed on screen. */
 function snapshot(){
   const scr=["home","game","result","settings"].find(id=>!$(id).classList.contains("hide"));
   if(scr==="result")return{scr,icon:$("rIcon").textContent,title:$("rTitle").textContent,score:$("rText").firstChild?.textContent||"",answer:$("rText").children[1]?.textContent||""};
@@ -3139,84 +3149,91 @@ function snapshot(){
     locked:!!G.locked,busy:!!G.busy};
 }
 let lastState="";
-function pushState(force){
+function pushState(){
   if(!net)return;
   const st=snapshot(),j=JSON.stringify(st);
-  if(!force&&j===lastState)return;
-  lastState=j;net.conns.forEach((role,c)=>{if(role)send(c,{t:"state",st})});
+  if(j===lastState)return;
+  lastState=j;broadcast({t:"state",st});
 }
-const broadcast=m=>{if(net)net.conns.forEach((role,c)=>{if(role)send(c,m)})};
-const hello=c=>{send(c,{t:"hello",title:S.title,tag:S.tag,logo:S.logo});send(c,{t:"state",st:snapshot()})};
+const broadcast=m=>{if(net)net.conns.forEach((d,c)=>send(c,m))};
+const hello=(c,d)=>{send(c,{t:"hello",title:S.title,tag:S.tag,logo:S.logo});send(c,{t:"role",player:d.id===net.player});send(c,{t:"state",st:snapshot()})};
 
+/* ----- host: lobby ----- */
+function setPlayer(d){
+  net.player=net.player===d.id?null:d.id;
+  if(net.player)$("player").value=d.name;
+  if(G&&net.player)G.name=d.name;
+  net.conns.forEach((x,c)=>send(c,{t:"role",player:x.id===net.player}));
+  drawLobby();
+}
+function drawLobby(){
+  if(!net||!net.list||!net.list.isConnected)return;
+  const all=[...net.conns.values()];
+  net.head.textContent=all.length?`ಸೇರಿದವರು: ${all.length}  •  ಸ್ಪರ್ಧಿಯ ಹೆಸರು ಒತ್ತಿ ಆರಿಸಿ`:"ಇನ್ನೂ ಯಾರೂ ಸೇರಿಲ್ಲ";
+  net.list.replaceChildren(...all.map(d=>button((d.id===net.player?"⭐ ":"")+d.name,()=>setPlayer(d),"small"+(d.id===net.player?" gold":""))));
+}
 function copyText(text,input){
   const old=()=>{input.focus();input.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Copy ಆಯಿತು ✔":"Link ಮೇಲೆ ಒತ್ತಿ ಹಿಡಿದು copy ಮಾಡಿ")};
   navigator.clipboard?.writeText?navigator.clipboard.writeText(text).then(()=>toast("Copy ಆಯಿತು ✔"),old):old();
 }
-function shareBox(title,link){
+function shareBox(){
+  if(!location.protocol.startsWith("http"))return el("p",{className:"muted",textContent:"ಬೇರೆ device ನಲ್ಲಿ ಈ ಆಟ ತೆರೆದು PIN ಹಾಕಿ. (QR ಮತ್ತು link ಬರಲು GitHub Pages ವಿಳಾಸದಿಂದ ತೆರೆಯಿರಿ.)"});
+  const link=location.href.split(/[?#]/)[0]+"?pin="+net.code;
   const q=qrcode(0,"M");q.addData(link);q.make();
   const input=el("input",{type:"text",value:link,readOnly:true});
   return el("div",{style:"display:flex;flex-direction:column;gap:8px;align-items:center;width:100%"},
-    el("b",{textContent:title}),el("img",{className:"qr",src:q.createDataURL(6,0),alt:"QR"}),input,
-    el("div",{className:"row"},button("📋 Copy",()=>copyText(link,input),"small"),
+    el("img",{className:"qr",src:q.createDataURL(6,0),alt:"QR"}),input,
+    el("div",{className:"row"},button("📋 Link copy",()=>copyText(link,input),"small"),
       ...(navigator.share?[button("📤 WhatsApp / Share",()=>navigator.share({title:S.title,url:link}).catch(()=>{}),"small")]:[])));
 }
-function roomInfo(){
+function lobby(){
   if(!net)return;
-  const roles=[...net.conns.values()],v=roles.filter(r=>r==="viewer").length,c=roles.includes("player");
-  const base=location.href.split(/[?#]/)[0]+"?room="+net.code;
-  const web=location.protocol.startsWith("http");
-  const area=el("div",{style:"width:100%"});
-  const tab=which=>{net.share=which;area.replaceChildren(!which?"":which==="player"?shareBox("ಸ್ಪರ್ಧಿ ಈ QR scan ಮಾಡಲಿ (ಬೇರೆಯವರಿಗೆ ತೋರಿಸಬೇಡಿ)",base+"&pin="+net.pin):shareBox("ದೊಡ್ಡ screen ಗೆ (PIN ಬೇಡ)",base))};
-  modal(el("h2",{textContent:"📡 Room ಸಿದ್ಧವಾಗಿದೆ"}),
-    el("div",{textContent:"Room Code"}),el("h1",{textContent:net.code}),
-    el("div",{textContent:"ಸ್ಪರ್ಧಿಯ PIN: "+net.pin,style:"font-size:20px;font-weight:700"}),
-    el("b",{textContent:`ಸ್ಪರ್ಧಿ: ${c?"✅ ಸೇರಿದ್ದಾರೆ":"ಇನ್ನೂ ಇಲ್ಲ"}  •  ದೊಡ್ಡ screen: ${v?"✅ "+v:"ಇಲ್ಲ"}`}),
-    web?el("div",{className:"row"},button("ಸ್ಪರ್ಧಿಗೆ QR / Link",()=>tab("player"),"small"),button("ದೊಡ್ಡ screen link",()=>tab("viewer"),"small"))
-       :el("p",{className:"muted",textContent:"QR ಮತ್ತು link ಬರಲು ಈ ಆಟವನ್ನು GitHub Pages ವಿಳಾಸದಿಂದ ತೆರೆಯಿರಿ. ಈಗ code ಮತ್ತು PIN ಕೈಯಿಂದ ಹಾಕಿ ಸೇರಬಹುದು."}),
-    area,
-    el("div",{className:"row"},button("ಸರಿ",closeModal,"gold"),button("Room ಮುಚ್ಚಿ",()=>{closeRoom();closeModal()},"red")));
-  net.showing=$("box").firstChild;
-  if(web&&net.share)tab(net.share);
+  net.head=el("b");net.list=el("div",{className:"row"});
+  const playing=!!G;
+  modal(el("div",{textContent:"Game PIN"}),el("h1",{textContent:net.code}),
+    net.head,net.list,
+    el("div",{className:"row"},button(playing?"✔ ಆಟಕ್ಕೆ ಹಿಂದೆ":"▶ ಆಟ ಆರಂಭಿಸಿ",()=>{closeModal();if(!playing)start()},"gold"),
+      button("PIN ಮುಚ್ಚಿ",()=>{closeRoom();closeModal()},"red"),...(playing?[]:[button("ಹಿಂದೆ",closeModal)])),
+    shareBox());
+  drawLobby();
 }
-const refreshRoomInfo=()=>{if(net&&net.showing&&!$("modal").classList.contains("hide")&&$("box").firstChild===net.showing)roomInfo()};
 function drawRoomButtons(){
-  $("openRoom").textContent=net?"📡 Room: "+net.code:"📡 Room ತೆರೆಯಿರಿ";
+  $("openRoom").textContent=net?"📡 PIN: "+net.code:"📡 ಇತರರನ್ನು ಸೇರಿಸಿ (PIN)";
   $("peek").classList.toggle("hide",!net);$("roomBtn").classList.toggle("hide",!net);
 }
 function openRoom(){
-  if(net)return roomInfo();
+  if(net)return lobby();
   if(!window.Peer||!window.RTCPeerConnection)return toast("ಈ browser ನಲ್ಲಿ ಈ ಸೌಲಭ್ಯ ಇಲ್ಲ");
   let saved={};try{saved=JSON.parse(sessionStorage.getItem("shRoom"))||{}}catch(e){}
-  const n={code:saved.code||rand(6),pin:saved.pin||rand(4),conns:new Map(),tries:0,fails:0};
-  toast("Room ತೆರೆಯುತ್ತಿದೆ…");
+  const n={code:saved.code||rand(6),player:saved.player||null,conns:new Map(),tries:0};
+  toast("PIN ತಯಾರಾಗುತ್ತಿದೆ…");
+  const remember=()=>{try{sessionStorage.setItem("shRoom",JSON.stringify({code:n.code,player:n.player}))}catch(e){}};
   const make=()=>{
     const peer=new Peer(PREFIX+n.code,peerOpts());n.peer=peer;
     peer.on("open",()=>{
-      const first=net!==n;net=n;try{sessionStorage.setItem("shRoom",JSON.stringify({code:n.code,pin:n.pin}))}catch(e){}
-      stay();drawRoomButtons();if(first){$("toast").classList.add("hide");roomInfo()}
-      clearInterval(n.timer);n.timer=setInterval(pushState,200);
+      const first=net!==n;net=n;remember();stay();drawRoomButtons();if(first){$("toast").classList.add("hide");lobby()}
+      clearInterval(n.timer);n.timer=setInterval(()=>{pushState();remember()},200);
     });
     peer.on("connection",c=>{
       c.on("data",m=>{
         if(!m||typeof m!=="object"||net!==n)return;
         if(m.t==="join"){
-          if(m.role==="player"){
-            if(String(m.pin)!==n.pin){send(c,{t:"denied"});if(++n.fails>=10)n.pin=rand(4);setTimeout(()=>c.close(),500);return}
-            n.conns.forEach((r,o)=>{if(r==="player"){send(o,{t:"replaced"});n.conns.delete(o);setTimeout(()=>o.close(),500)}});
-          }
-          n.conns.set(c,m.role==="player"?"player":"viewer");hello(c);refreshRoomInfo();
-        }else if(m.t==="pick"&&n.conns.get(c)==="player"&&Number.isInteger(m.i)&&m.i>=0&&m.i<4){
+          const id=String(m.id).slice(0,40);
+          n.conns.forEach((d,o)=>{if(d.id===id&&o!==c){n.conns.delete(o);o.close()}});
+          const d={id,name:String(m.name||"").trim().slice(0,20)||"Device "+(n.conns.size+1)};
+          n.conns.set(c,d);hello(c,d);drawLobby();
+        }else if(m.t==="pick"&&n.conns.get(c)&&n.conns.get(c).id===n.player&&Number.isInteger(m.i)&&m.i>=0&&m.i<4){
           if(G&&$("modal").classList.contains("hide"))choose(m.i);
         }
       });
-      const gone=()=>{n.conns.delete(c);refreshRoomInfo()};
+      const gone=()=>{if(n.conns.delete(c))drawLobby()};
       c.on("close",gone);c.on("error",gone);
     });
     peer.on("disconnected",()=>setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},2000));
     peer.on("error",e=>{
       if(e.type==="unavailable-id"&&net!==n&&n.tries++<3){peer.destroy();if(n.tries>1)n.code=rand(6);setTimeout(make,1500);return}
       console.warn(e.type);
-      if(net!==n){peer.destroy();toast("Room ತೆರೆಯಲು ಆಗಲಿಲ್ಲ. Internet ನೋಡಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.")}
+      if(net!==n){peer.destroy();toast("PIN ಸಿಗಲಿಲ್ಲ. Internet ನೋಡಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.")}
     });
   };
   make();
@@ -3228,18 +3245,14 @@ function closeRoom(){
   setTimeout(()=>n.peer.destroy(),600);drawRoomButtons();
 }
 
-/* ----- contestant / viewer ----- */
-function joinScreen(code=""){
-  hush();show("join");$("jCode").value=code;pinField();
-}
-const pinField=()=>$("jPinWrap").classList.toggle("hide",$("jRole").value!=="player");
+/* ----- joined device ----- */
 function join(){
-  const code=$("jCode").value.trim(),role=$("jRole").value,pin=$("jPin").value.trim();
-  if(!/^\d{6}$/.test(code))return toast("6 ಅಂಕಿಯ Room Code ಹಾಕಿ");
-  if(role==="player"&&!/^\d{4}$/.test(pin))return toast("4 ಅಂಕಿಯ PIN ಹಾಕಿ");
+  const code=$("jCode").value.replace(/\D/g,""),name=$("jName").value.trim();
+  if(code.length!==6)return toast("6 ಅಂಕಿಯ PIN ಹಾಕಿ");
   if(!window.Peer||!window.RTCPeerConnection)return toast("ಈ browser ನಲ್ಲಿ ಈ ಸೌಲಭ್ಯ ಇಲ್ಲ");
-  const ownSound=S.sound;S.sound=$("jSound").checked;$("vSoundBtn").textContent=S.sound?"🔊 ಶಬ್ದ ಚಾಲೂ":"🔇 ಶಬ್ದ ಬಂದ್";ctx();stay();
-  cli={code,role,pin,ownSound,conn:null,st:null,info:{title:S.title,tag:"",logo:""}};
+  closeRoom();const ownSound=S.sound;S.sound=false;ctx();stay();
+  cli={code,name,ownSound,player:false,conn:null,st:null,info:{title:S.title,tag:"",logo:""}};
+  $("vSoundBtn").textContent="🔇 ಶಬ್ದ ಬಂದ್";$("vOpts").dataset.key="";
   show("view");drawView();status("ಸೇರುತ್ತಿದೆ…");connect();
 }
 function status(m){$("vStatus").textContent=m}
@@ -3251,33 +3264,33 @@ function connect(){
   const watchdog=setTimeout(()=>{if(!me.conn?.open)retry("ಸಂಪರ್ಕ ಆಗುತ್ತಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ…")},12000);
   peer.on("open",()=>{
     const c=peer.connect(PREFIX+me.code,{reliable:true});me.conn=c;
-    c.on("open",()=>{clearTimeout(watchdog);status("✅ ಜೋಡಣೆ ಆಗಿದೆ");send(c,{t:"join",role:me.role,pin:me.pin})});
+    c.on("open",()=>{clearTimeout(watchdog);status("✅ PIN "+me.code);send(c,{t:"join",id:myId,name:me.name})});
     c.on("data",m=>{if(cli===me&&m&&typeof m==="object")receive(m)});
     c.on("close",()=>retry("ಸಂಪರ್ಕ ತಪ್ಪಿತು. ಮತ್ತೆ ಸೇರುತ್ತಿದೆ…"));
   });
-  peer.on("error",e=>retry(e.type==="peer-unavailable"?"ಈ Room ಸಿಗುತ್ತಿಲ್ಲ. Code ನೋಡಿ…":"ಸಂಪರ್ಕ ಆಗುತ್ತಿಲ್ಲ. Internet ನೋಡಿ…"));
+  peer.on("error",e=>retry(e.type==="peer-unavailable"?"ಈ PIN ಸಿಗುತ್ತಿಲ್ಲ. PIN ಸರಿಯೇ ನೋಡಿ…":"ಸಂಪರ್ಕ ಆಗುತ್ತಿಲ್ಲ. Internet ನೋಡಿ…"));
 }
 function receive(m){
   if(m.t==="hello"){cli.info={title:String(m.title||""),tag:String(m.tag||""),logo:String(m.logo||"").startsWith("data:image/")?m.logo:""};drawView()}
+  else if(m.t==="role"){cli.player=!!m.player;$("vOpts").dataset.key="";drawView()}
   else if(m.t==="state"){cli.st=m.st;drawView()}
   else if(m.t==="sfx"){if(SOUNDS.some(([k])=>k===m.name)){cli.tier=m.tier;cli.wait=Math.min(15,Math.max(2,+m.wait||5));play(m.name,!!m.loop)}}
   else if(m.t==="hush")hush();
-  else if(m.t==="denied"){leave(true);toast("PIN ತಪ್ಪಾಗಿದೆ")}
-  else if(m.t==="replaced"){leave(true);toast("ಸ್ಪರ್ಧಿಯಾಗಿ ಬೇರೆ mobile ಸೇರಿದೆ")}
-  else if(m.t==="closed"){leave(true);toast("ನಿರೂಪಕರು Room ಮುಚ್ಚಿದರು")}
+  else if(m.t==="closed"){leave();toast("ಆಟ ನಡೆಸುವವರು PIN ಮುಚ್ಚಿದರು")}
 }
-function leave(toJoin){
-  const me=cli;cli=null;S.sound=me?me.ownSound:S.sound;hush();me?.peer?.destroy();wake?.release().catch(()=>{});
-  if(toJoin)joinScreen(me?.code);else home();
+function leave(){
+  const me=cli;cli=null;hush();if(me)S.sound=me.ownSound;me?.peer?.destroy();wake?.release().catch(()=>{});home();
 }
 function drawView(){
   if(!cli)return;
   const st=cli.st||{scr:"wait"},i=cli.info;
+  $("vRole").textContent=cli.player?"⭐ ನೀವೇ ಸ್ಪರ್ಧಿ! ಉತ್ತರದ ಮೇಲೆ ಒತ್ತಿ":"👀 ನೀವು ನೋಡುತ್ತಿದ್ದೀರಿ";
+  $("vRole").className=cli.player?"me":"";
   $("vWait").classList.toggle("hide",st.scr!=="wait"&&st.scr!=="result");
   $("vGame").classList.toggle("hide",st.scr!=="game");
   if(st.scr==="wait"){
     $("vLogo").classList.remove("hide");$("vLogo").replaceChildren(i.logo?el("img",{src:i.logo,alt:"logo"}):el("span",{textContent:"100"}));
-    $("vIcon").textContent="";$("vTitle").textContent=i.title;$("vText").textContent=cli.st?"ಆಟ ಆರಂಭವಾಗುವುದನ್ನು ಕಾಯುತ್ತಿದೆ…":i.tag;$("vAns").textContent="";
+    $("vIcon").textContent="";$("vTitle").textContent=i.title;$("vText").textContent=cli.st?"ಸೇರಿದ್ದೀರಿ ✔ ಆಟ ಆರಂಭವಾಗುವವರೆಗೆ ಕಾಯಿರಿ":i.tag;$("vAns").textContent="";
   }else if(st.scr==="result"){
     $("vLogo").classList.add("hide");$("vIcon").textContent=st.icon;$("vTitle").textContent=st.title;$("vText").textContent=st.score;$("vAns").textContent=st.answer;
   }else{
@@ -3289,17 +3302,17 @@ function drawView(){
     const key=JSON.stringify([st.opts,st.locked,st.busy]);
     if(key!==$("vOpts").dataset.key){
       $("vOpts").dataset.key=key;
-      $("vOpts").replaceChildren(...st.opts.map((o,n)=>el("button",{className:"opt hex "+o.c,disabled:cli.role!=="player"||st.locked||st.busy,onclick:()=>{if(cli.conn)send(cli.conn,{t:"pick",i:n})}},el("div",{},el("div",{},el("i",{textContent:"ABCD"[n]+":"}),el("span",{textContent:o.t}))))));
+      $("vOpts").replaceChildren(...st.opts.map((o,n)=>el("button",{className:"opt hex "+o.c,disabled:!cli.player||st.locked||st.busy,onclick:()=>{if(cli.conn)send(cli.conn,{t:"pick",i:n})}},el("div",{},el("div",{},el("i",{textContent:"ABCD"[n]+":"}),el("span",{textContent:o.t}))))));
     }
     const s=st.side;$("vSide").classList.toggle("hide",!s);
     if(s)$("vSide").replaceChildren(el("h2",{textContent:s.title}),s.count?el("div",{className:"count",textContent:s.count}):"",
       s.bars.length?el("div",{className:"bars"},...s.bars.map((v,n)=>el("div",{},el("b",{textContent:v+"%"}),el("span",{style:`height:${Math.min(100,v)*.7}%`}),el("b",{textContent:"ABCD"[n]})))):"");
   }
 }
-$("openRoom").onclick=openRoom;$("roomBtn").onclick=roomInfo;
+$("openRoom").onclick=openRoom;$("roomBtn").onclick=lobby;
 $("peek").onclick=()=>{if(G&&G.q&&!G.busy)toast("ಸರಿ ಉತ್ತರ: "+"ABCD"[G.ans]+") "+G.q.o[0])};
-$("joinBtn").onclick=()=>joinScreen();$("jRole").onchange=pinField;$("jGo").onclick=join;$("jBack").onclick=home;
-$("vLeave").onclick=()=>{if(confirm("ಹೊರಹೋಗಲೇ?"))leave(false)};
+$("jGo").onclick=join;$("jCode").onkeydown=$("jName").onkeydown=e=>{if(e.key==="Enter")join()};
+$("vLeave").onclick=()=>{if(confirm("ಹೊರಹೋಗಲೇ?"))leave()};
 $("vSoundBtn").onclick=()=>{S.sound=!S.sound;ctx();if(!S.sound)hush();$("vSoundBtn").textContent=S.sound?"🔊 ಶಬ್ದ ಚಾಲೂ":"🔇 ಶಬ್ದ ಬಂದ್"};
 $("vFull").onclick=()=>$("full").onclick();
 
@@ -3307,19 +3320,27 @@ let installEvent=null;
 const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e});
 addEventListener("appinstalled",()=>{$("install").classList.add("hide");toast("App install ಆಯಿತು ✔")});
+const APP_FILES=["manifest.webmanifest","sw.js","icon-192.png","icon-512.png"];
 $("install").onclick=async()=>{
   if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null;return}
-  modal(el("h2",{textContent:"App ತರಹ install ಮಾಡಲು"}),
-    el("p",{textContent:location.protocol.startsWith("http")?"Android (Chrome): ಮೇಲಿನ ⋮ ಒತ್ತಿ → 'Add to Home screen' ಅಥವಾ 'Install app'. iPhone (Safari): Share ಗುರುತು → 'Add to Home Screen'.":"ಮೊದಲು ಈ ಆಟವನ್ನು GitHub Pages ಗೆ ಹಾಕಿ, ಆ ವಿಳಾಸದಿಂದ Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ."}),
-    button("ಸರಿ",closeModal,"gold"));
+  const lines=[];
+  if(!location.protocol.startsWith("http"))lines.push("❌ ಫೈಲ್ ನೇರವಾಗಿ ತೆರೆದಿದ್ದೀರಿ. GitHub Pages ವಿಳಾಸದಿಂದ Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ.");
+  else{
+    let missing=0;
+    for(const f of APP_FILES){
+      let ok=false;try{const r=await fetch(f+"?check="+Date.now(),{cache:"no-store"});const type=r.headers.get("content-type")||"";ok=r.ok&&!type.includes("text/html")}catch(e){}
+      if(!ok)missing++;lines.push((ok?"✅ ":"❌ ")+f);
+    }
+    lines.push(missing?"❌ ಗುರುತಿರುವ ಫೈಲ್‌ಗಳು ಸಿಗುತ್ತಿಲ್ಲ. index.html ಇರುವ ಜಾಗದಲ್ಲೇ, ಅದೇ ಹೆಸರಿನಲ್ಲಿ upload ಮಾಡಿ.":
+      "ಫೈಲ್‌ಗಳು ಸರಿ ಇವೆ. Chrome ನಲ್ಲಿ ⋮ ಒತ್ತಿ → 'Add to Home screen' → 'Install'. iPhone: Safari → Share → 'Add to Home Screen'. WhatsApp ಒಳಗಿನ browser ನಲ್ಲಿ ಆಗುವುದಿಲ್ಲ. ಮೊದಲೇ install ಆಗಿದ್ದರೆ app ಪಟ್ಟಿಯಲ್ಲಿ ನೋಡಿ.");
+  }
+  modal(el("h2",{textContent:"App install ಪರೀಕ್ಷೆ"}),...lines.map(t=>el("div",{textContent:t})),button("ಸರಿ",closeModal,"gold"));
 };
 if(installed())$("install").classList.add("hide");
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
 (async()=>{db=await openDB();const saved=await load();if(saved)S=upgrade(saved);drawMute();$("vSoundBtn").textContent="🔇 ಶಬ್ದ ಬಂದ್";home();
-  const room=new URLSearchParams(location.search).get("room");if(room&&/^\d{6}$/.test(room)){
-    const pin=new URLSearchParams(location.search).get("pin");
-    $("jRole").value=pin?"player":"viewer";joinScreen(room);if(pin&&/^\d{4}$/.test(pin))$("jPin").value=pin;
-  }
+  const query=new URLSearchParams(location.search),pin=query.get("pin")&&query.get("pin").length===6?query.get("pin"):query.get("room");
+  if(pin&&/^\d{6}$/.test(pin)){$("jCode").value=pin;$("hostCard").classList.add("hide");$("jName").focus()}
 })();
 </script>
 </body>
