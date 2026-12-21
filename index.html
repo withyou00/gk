@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ಶತಾಧಿಪತಿ</title>
+<style>
+:root{--gold:#ffc94d;--line:#6f7fd6;--bg:#05061c;--ok:#12a150;--no:#d92d3a;--sel:#e58a00}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:"Noto Sans Kannada","Nirmala UI","Tunga",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 35%,#24307a 0,#0d1145 40%,var(--bg) 80%) fixed;color:#fff;min-height:100vh;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+.hide{display:none!important}
+.btn{background:linear-gradient(#27348f,#121954);border:2px solid var(--line);border-radius:40px;padding:10px 26px;font-weight:700}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn.gold{background:linear-gradient(#ffe08a,#e59a12);color:#1a1200;border-color:#fff2c4}
+.btn.small{padding:4px 14px;font-size:14px}
+.btn.red{border-color:#ff6b75}
+.center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
+.logo{width:clamp(150px,30vh,240px);height:clamp(150px,30vh,240px);border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 40px #5566ff99,inset 0 0 30px #000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#2b3aa8,#0a0d38);overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+.logo span{font-size:clamp(34px,7vh,58px);font-weight:900;color:var(--gold)}
+h1{font-size:clamp(36px,8vw,76px);color:var(--gold);text-shadow:0 0 25px #ffb00088,0 4px 0 #6b4300;line-height:1.25}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+/* game */
+#game{display:grid;grid-template-columns:1fr 250px;min-height:100vh}
+#stage{display:flex;flex-direction:column;padding:12px 2vw;min-width:0}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.life{background:#121954;border:2px solid var(--line);border-radius:30px;padding:8px 15px;font-weight:700;font-size:15px}
+.life:disabled{opacity:.35;text-decoration:line-through}
+#middle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:200px}
+#timer{width:clamp(90px,17vh,150px);height:clamp(90px,17vh,150px);border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--gold) var(--p,100%),#1c2262 0);position:relative}
+#timer::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#0a0d38}
+#timer b{position:relative;font-size:clamp(34px,7vh,60px)}
+#timer.low{background:conic-gradient(var(--no) var(--p,100%),#1c2262 0);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#info{color:var(--gold);font-weight:700;text-align:center}
+.hex{position:relative;filter:drop-shadow(0 0 6px #4455cc88)}
+.hex>div{clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,28px 100%,0 50%);background:var(--line);padding:2px}
+.hex>div>div{clip-path:inherit;background:linear-gradient(#1b2575,#080b34);padding:14px 40px;display:flex;align-items:center;min-height:64px;height:100%}
+#qbox{width:100%;max-width:980px}
+#qbox>div>div{justify-content:center;text-align:center;font-size:clamp(19px,2.6vw,32px);font-weight:700;min-height:96px}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:980px;margin-top:14px}
+.opt{background:none;border:0;text-align:left;font-size:clamp(17px,2vw,25px);display:grid}
+.opt i{font-style:normal;color:var(--gold);font-weight:900;margin-right:12px}
+.opt:hover:not(:disabled)>div{background:var(--gold)}
+.opt.sel>div>div{background:linear-gradient(#ffb428,var(--sel))}
+.opt.ok>div>div{background:linear-gradient(#25c66a,var(--ok));animation:blink .35s 4}
+.opt.no>div>div{background:linear-gradient(#f0525e,var(--no))}
+.opt.sel i,.opt.ok i,.opt.no i{color:#fff}
+.opt.gone{visibility:hidden}
+@keyframes blink{50%{filter:brightness(1.7)}}
+#actions{min-height:62px;margin-top:10px}
+#ladder{background:#070926cc;border-left:2px solid var(--line);padding:12px;display:flex;flex-direction:column-reverse;justify-content:center;gap:2px;list-style:none}
+#ladder li{display:flex;justify-content:space-between;padding:3px 14px;border-radius:20px;font-weight:700;color:#ffb84d}
+#ladder li.safe{color:#fff}
+#ladder li.done{opacity:.55}
+#ladder li.now{background:var(--gold);color:#140e00;opacity:1}
+/* modal */
+#modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#box{background:#0e1248;border:3px solid var(--gold);border-radius:22px;padding:24px;max-width:520px;width:100%;text-align:center;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:16px;align-items:center}
+.bars{display:flex;gap:18px;align-items:flex-end;height:180px}
+.bars div{width:56px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;gap:4px}
+.bars span{width:100%;background:linear-gradient(#7fa0ff,#3142c4);border-radius:5px 5px 0 0;transition:height 1s}
+/* settings */
+#settings{max-width:900px;margin:0 auto;padding:16px}
+.panel{background:#0c1040dd;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:12px}
+label{font-weight:700;display:flex;flex-direction:column;gap:4px}
+label.chk{flex-direction:row;align-items:center;gap:8px}
+input[type=text],input[type=number],select,textarea{background:#05072a;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:#e59a12}
+textarea{min-height:90px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.item{border:1px solid #39448f;border-radius:10px;padding:10px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.item>div:first-child{flex:1;min-width:200px}
+.muted{color:#b9c1ff;font-size:14px;font-weight:400}
+.tab.on{background:var(--gold);color:#140e00}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 20px;border-radius:30px;font-weight:700;z-index:20;max-width:90vw}
+@media(max-width:800px){
+#game{grid-template-columns:1fr}
+#ladder{order:-1;flex-direction:row;overflow-x:auto;justify-content:flex-start;border:0;border-bottom:2px solid var(--line);padding:6px}
+#ladder li{white-space:nowrap;gap:6px;padding:2px 10px}
+#opts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<section id="home" class="center">
+  <div class="logo" id="logo"></div>
+  <h1 id="title"></h1>
+  <p id="tagline"></p>
+  <label>ಸ್ಪರ್ಧಿಯ ಹೆಸರು<input type="text" id="player" maxlength="30" placeholder="ಹೆಸರು ಬರೆಯಿರಿ"></label>
+  <label>ವಿಷಯ<select id="topic"></select></label>
+  <div class="row">
+    <button class="btn gold" id="start">▶ ಆಟ ಆರಂಭಿಸಿ</button>
+    <button class="btn" id="openSet">⚙ ಸೆಟ್ಟಿಂಗ್ಸ್</button>
+    <button class="btn" id="full">⛶ ಪೂರ್ಣ ಪರದೆ</button>
+  </div>
+</section>
+
+<section id="game" class="hide">
+  <div id="stage">
+    <div id="top">
+      <div class="row" id="lives"></div>
+      <div class="row">
+        <button class="btn small" id="mute">🔊</button>
+        <button class="btn small" id="walk">ಆಟ ಬಿಡಿ</button>
+        <button class="btn small red" id="exit">✕</button>
+      </div>
+    </div>
+    <div id="middle"><div id="timer"><b id="secs"></b></div><div id="info"></div></div>
+    <div id="qbox" class="hex" style="margin:0 auto"><div><div id="q"></div></div></div>
+    <div id="opts" style="margin-left:auto;margin-right:auto"></div>
+    <div id="actions" class="row"></div>
+  </div>
+  <ol id="ladder"></ol>
+</section>
+
+<section id="result" class="center hide">
+  <div style="font-size:70px" id="rIcon"></div>
+  <h1 id="rTitle"></h1>
+  <p id="rText" style="font-size:22px"></p>
+  <div class="row"><button class="btn gold" id="again">ಮತ್ತೆ ಆಡಿ</button><button class="btn" id="toHome">ಮುಖಪುಟ</button></div>
+</section>
+
+<section id="settings" class="hide">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="color:var(--gold)">⚙ ಸೆಟ್ಟಿಂಗ್ಸ್</h2><button class="btn gold" id="closeSet">✔ ಉಳಿಸಿ, ಹಿಂದೆ</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn small tab on" data-t="tGame">ಆಟ</button>
+    <button class="btn small tab" data-t="tSound">ಶಬ್ದ</button>
+    <button class="btn small tab" data-t="tQ">ಪ್ರಶ್ನೆಗಳು</button>
+    <button class="btn small tab" data-t="tPack">ಉಳಿಸು / ಹಂಚು</button>
+  </div>
+
+  <div id="tGame" class="panel tabp">
+    <div class="grid">
+      <label>ಆಟದ ಹೆಸರು<input type="text" id="sTitle"></label>
+      <label>ಉಪಶೀರ್ಷಿಕೆ<input type="text" id="sTag"></label>
+    </div>
+    <label>ನಿಮ್ಮ logo (ಚಿತ್ರ)<input type="file" id="sLogo" accept="image/*"></label>
+    <div><button class="btn small" id="noLogo">Logo ತೆಗೆಯಿರಿ</button></div>
+    <b>ಸಮಯ (ಸೆಕೆಂಡ್). 0 ಎಂದರೆ ಸಮಯ ಮಿತಿ ಇಲ್ಲ</b>
+    <div class="grid">
+      <label>ಪ್ರಶ್ನೆ 1–5<input type="number" min="0" max="600" id="sT1"></label>
+      <label>ಪ್ರಶ್ನೆ 6–10<input type="number" min="0" max="600" id="sT2"></label>
+      <label>ಪ್ರಶ್ನೆ 11 ರಿಂದ<input type="number" min="0" max="600" id="sT3"></label>
+    </div>
+    <label>ಅಂಕಗಳ ಏಣಿ (ಕಾಮಾ ಹಾಕಿ; ಎಷ್ಟು ಸಂಖ್ಯೆಗಳೋ ಅಷ್ಟು ಪ್ರಶ್ನೆಗಳು)<input type="text" id="sPts"></label>
+    <label>ಸುರಕ್ಷಿತ ಹಂತಗಳ ಪ್ರಶ್ನೆ ಸಂಖ್ಯೆ<input type="text" id="sSafe"></label>
+    <b>ಲೈಫ್‌ಲೈನ್‌ಗಳು</b>
+    <div class="grid" id="sLives"></div>
+    <label>ಪ್ರೇಕ್ಷಕರ ಮತ
+      <select id="sAud"><option value="auto">ಆಟವೇ ತೋರಿಸಲಿ (ಕಾಲ್ಪನಿಕ)</option><option value="real">ನಿಜವಾದ ಪ್ರೇಕ್ಷಕರ ಕೈ ಎಣಿಸಿ ಹಾಕುತ್ತೇನೆ</option></select></label>
+  </div>
+
+  <div id="tSound" class="panel tabp hide">
+    <label class="chk"><input type="checkbox" id="sSound"> ಶಬ್ದ ಚಾಲೂ</label>
+    <p class="muted">ಎಲ್ಲ ಶಬ್ದಗಳೂ ಆಟದಲ್ಲೇ ಇವೆ. ಬೇಕಿದ್ದರೆ ನಿಮ್ಮ mp3 / wav ಹಾಕಿ (ಪ್ರತಿಯೊಂದು 4 MB ಒಳಗೆ).</p>
+    <div id="sounds"></div>
+  </div>
+
+  <div id="tQ" class="panel tabp hide">
+    <b id="formHead">ಹೊಸ ಪ್ರಶ್ನೆ ಸೇರಿಸಿ</b>
+    <div class="grid">
+      <label>ವಿಷಯ<input type="text" id="fTopic" list="tl"><datalist id="tl"></datalist></label>
+      <label>ಮಟ್ಟ<select id="fLevel"><option value="1">ಸುಲಭ (1–5)</option><option value="2">ಮಧ್ಯಮ (6–10)</option><option value="3">ಕಠಿಣ (11+)</option></select></label>
+    </div>
+    <label>ಪ್ರಶ್ನೆ<textarea id="fQ"></textarea></label>
+    <div class="grid">
+      <label>✅ ಸರಿ ಉತ್ತರ<input type="text" id="f0"></label>
+      <label>ತಪ್ಪು 1<input type="text" id="f1"></label>
+      <label>ತಪ್ಪು 2<input type="text" id="f2"></label>
+      <label>ತಪ್ಪು 3<input type="text" id="f3"></label>
+    </div>
+    <p class="muted">ಆಟದಲ್ಲಿ options ಕ್ರಮ ತಾನಾಗಿಯೇ ಕಲಸುತ್ತದೆ.</p>
+    <div class="row"><button class="btn gold small" id="saveQ">ಪ್ರಶ್ನೆ ಉಳಿಸಿ</button><button class="btn small" id="clearQ">ಖಾಲಿ ಮಾಡಿ</button></div>
+    <hr>
+    <label>Excel / Sheet ನಿಂದ ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ
+      <span class="muted">ಕಾಲಮ್ ಕ್ರಮ: ವಿಷಯ, ಮಟ್ಟ (1/2/3), ಪ್ರಶ್ನೆ, ಸರಿ ಉತ್ತರ, ತಪ್ಪು 1, ತಪ್ಪು 2, ತಪ್ಪು 3. Copy ಮಾಡಿ ಇಲ್ಲಿ paste ಮಾಡಿ (ಅಥವಾ | ಹಾಕಿ ಬರೆಯಿರಿ).</span>
+      <textarea id="bulk"></textarea></label>
+    <div><button class="btn small" id="addBulk">ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ</button></div>
+    <hr>
+    <div class="grid">
+      <label>ಪಟ್ಟಿಯಲ್ಲಿ ತೋರಿಸುವ ವಿಷಯ<select id="filter"></select></label>
+    </div>
+    <div class="row"><button class="btn small red" id="delTopic">ತೋರಿಸಿರುವ ಎಲ್ಲವನ್ನೂ ಅಳಿಸಿ</button><button class="btn small" id="samples">ಮಾದರಿ ಪ್ರಶ್ನೆಗಳನ್ನು ಮರಳಿ ತನ್ನಿ</button></div>
+    <b id="count"></b>
+    <div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+
+  <div id="tPack" class="panel tabp hide">
+    <p>ನಿಮ್ಮ ಹೆಸರು, logo, ಶಬ್ದ, ಸಮಯ ಮತ್ತು ಪ್ರಶ್ನೆಗಳು <b>ಈ device ನ ಈ browser</b> ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ. ಬೇರೆ device ಗೆ ಒಯ್ಯಲು ಅಥವಾ backup ಇಡಲು pack file ಇಳಿಸಿಕೊಳ್ಳಿ.</p>
+    <div class="row"><button class="btn gold" id="exp">⬇ Pack ಇಳಿಸಿ</button></div>
+    <label>Pack file ತೆರೆಯಿರಿ (ಈಗಿರುವುದು ಬದಲಾಗುತ್ತದೆ)<input type="file" id="imp" accept=".json,application/json"></label>
+    <hr><div><button class="btn small red" id="reset">ಎಲ್ಲವನ್ನೂ ಮೊದಲಿನಂತೆ ಮಾಡಿ</button></div>
+  </div>
+</section>
+
+<div id="modal" class="hide"><div id="box"></div></div>
+<div id="toast" class="hide"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+
+/* ---------- sample questions: topic, level, question, correct, wrong x3 ---------- */
+const SAMPLES=`ಸಾಮಾನ್ಯ ಜ್ಞಾನ|1|ಒಂದು ವಾರದಲ್ಲಿ ಎಷ್ಟು ದಿನಗಳಿವೆ?|7|5|6|8
+ಕರ್ನಾಟಕ|1|ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?|ಬೆಂಗಳೂರು|ಮೈಸೂರು|ಹುಬ್ಬಳ್ಳಿ|ಮಂಗಳೂರು
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|1|ಭಾರತದ ರಾಷ್ಟ್ರೀಯ ಪಕ್ಷಿ ಯಾವುದು?|ನವಿಲು|ಗಿಳಿ|ಕೋಗಿಲೆ|ಪಾರಿವಾಳ
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|1|ಭಾರತದ ರಾಷ್ಟ್ರೀಯ ಪ್ರಾಣಿ ಯಾವುದು?|ಹುಲಿ|ಸಿಂಹ|ಆನೆ|ಕುದುರೆ
+ವಿಜ್ಞಾನ|1|ಸಸ್ಯಗಳು ಆಹಾರ ತಯಾರಿಸುವ ಕ್ರಿಯೆ ಯಾವುದು?|ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ|ಉಸಿರಾಟ|ಜೀರ್ಣಕ್ರಿಯೆ|ಬಾಷ್ಪೀಭವನ
+ಗಣಿತ|1|8 × 7 = ?|56|48|54|64
+ವಿಜ್ಞಾನ|1|ಸೂರ್ಯ ಯಾವ ದಿಕ್ಕಿನಲ್ಲಿ ಉದಯಿಸುತ್ತಾನೆ?|ಪೂರ್ವ|ಪಶ್ಚಿಮ|ಉತ್ತರ|ದಕ್ಷಿಣ
+ಕನ್ನಡ|1|ಇವುಗಳಲ್ಲಿ ಕನ್ನಡ ವರ್ಣಮಾಲೆಯ ಮೊದಲ ಅಕ್ಷರ ಯಾವುದು?|ಅ|ಕ|ಆ|ಇ
+ಗಣಿತ|1|ಒಂದು ಡಜನ್ ಎಂದರೆ ಎಷ್ಟು?|12|10|20|24
+ವಿಜ್ಞಾನ|1|ನಾವು ಉಸಿರಾಡುವಾಗ ದೇಹ ಮುಖ್ಯವಾಗಿ ಬಳಸುವ ಅನಿಲ ಯಾವುದು?|ಆಮ್ಲಜನಕ|ಸಾರಜನಕ|ಜಲಜನಕ|ಹೀಲಿಯಂ
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|1|ಭಾರತದ ಸ್ವಾತಂತ್ರ್ಯ ದಿನ ಯಾವುದು?|ಆಗಸ್ಟ್ 15|ಜನವರಿ 26|ಅಕ್ಟೋಬರ್ 2|ನವೆಂಬರ್ 14
+ಕರ್ನಾಟಕ|1|ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವವನ್ನು ಯಾವಾಗ ಆಚರಿಸುತ್ತಾರೆ?|ನವೆಂಬರ್ 1|ಜನವರಿ 1|ಆಗಸ್ಟ್ 1|ಮೇ 1
+ಕರ್ನಾಟಕ|2|ಹಂಪಿ ಯಾವ ಸಾಮ್ರಾಜ್ಯದ ರಾಜಧಾನಿಯಾಗಿತ್ತು?|ವಿಜಯನಗರ|ಚಾಲುಕ್ಯ|ರಾಷ್ಟ್ರಕೂಟ|ಹೊಯ್ಸಳ
+ಕನ್ನಡ|2|'ಶ್ರೀ ರಾಮಾಯಣ ದರ್ಶನಂ' ಬರೆದವರು ಯಾರು?|ಕುವೆಂಪು|ದ.ರಾ. ಬೇಂದ್ರೆ|ಶಿವರಾಮ ಕಾರಂತ|ಮಾಸ್ತಿ ವೆಂಕಟೇಶ ಅಯ್ಯಂಗಾರ್
+ವಿಜ್ಞಾನ|2|ನೀರಿನ ರಾಸಾಯನಿಕ ಸೂತ್ರ ಯಾವುದು?|H₂O|CO₂|O₂|NaCl
+ಗಣಿತ|2|ತ್ರಿಭುಜದ ಮೂರು ಒಳಕೋನಗಳ ಮೊತ್ತ ಎಷ್ಟು?|180°|90°|270°|360°
+ವಿಜ್ಞಾನ|2|ಸೌರಮಂಡಲದ ಅತಿದೊಡ್ಡ ಗ್ರಹ ಯಾವುದು?|ಗುರು|ಶನಿ|ಭೂಮಿ|ಮಂಗಳ
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|2|ಭಾರತದ ಸಂವಿಧಾನ ಜಾರಿಗೆ ಬಂದ ವರ್ಷ ಯಾವುದು?|1950|1947|1949|1952
+ಕರ್ನಾಟಕ|2|ಜೋಗ ಜಲಪಾತ ಯಾವ ನದಿಯಿಂದ ಉಂಟಾಗಿದೆ?|ಶರಾವತಿ|ಕಾವೇರಿ|ತುಂಗಭದ್ರಾ|ಕೃಷ್ಣಾ
+ವಿಜ್ಞಾನ|2|ರಕ್ತಕ್ಕೆ ಕೆಂಪು ಬಣ್ಣ ನೀಡುವ ವಸ್ತು ಯಾವುದು?|ಹಿಮೋಗ್ಲೋಬಿನ್|ಕ್ಲೋರೋಫಿಲ್|ಇನ್ಸುಲಿನ್|ಕೆರಾಟಿನ್
+ಗಣಿತ|2|144 ರ ವರ್ಗಮೂಲ ಎಷ್ಟು?|12|14|16|24
+ಕನ್ನಡ|2|ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ಪಡೆದ ಮೊದಲ ಕನ್ನಡ ಸಾಹಿತಿ ಯಾರು?|ಕುವೆಂಪು|ಬೇಂದ್ರೆ|ಶಿವರಾಮ ಕಾರಂತ|ಗಿರೀಶ ಕಾರ್ನಾಡ
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|2|ವಿಸ್ತೀರ್ಣದಲ್ಲಿ ಜಗತ್ತಿನ ಅತಿದೊಡ್ಡ ಸಾಗರ ಯಾವುದು?|ಪೆಸಿಫಿಕ್ ಸಾಗರ|ಅಟ್ಲಾಂಟಿಕ್ ಸಾಗರ|ಹಿಂದೂ ಮಹಾಸಾಗರ|ಆರ್ಕ್ಟಿಕ್ ಸಾಗರ
+ಕರ್ನಾಟಕ|2|ಗೋಳಗುಮ್ಮಟ ಯಾವ ನಗರದಲ್ಲಿದೆ?|ವಿಜಯಪುರ|ಕಲಬುರಗಿ|ಬೀದರ್|ಬೆಳಗಾವಿ
+ಕರ್ನಾಟಕ|3|ಬೇಲೂರಿನ ಚೆನ್ನಕೇಶವ ದೇವಾಲಯವನ್ನು ನಿರ್ಮಿಸಿದ ರಾಜವಂಶ ಯಾವುದು?|ಹೊಯ್ಸಳ|ಚಾಲುಕ್ಯ|ಕದಂಬ|ಗಂಗ
+ಕನ್ನಡ|3|'ಕವಿರಾಜಮಾರ್ಗ' ಯಾವ ರಾಜನ ಆಸ್ಥಾನ ಕಾಲದ ಕೃತಿ?|ಅಮೋಘವರ್ಷ ನೃಪತುಂಗ|ಇಮ್ಮಡಿ ಪುಲಕೇಶಿ|ವಿಷ್ಣುವರ್ಧನ|ಮಯೂರವರ್ಮ
+ಕರ್ನಾಟಕ|3|ಕದಂಬ ರಾಜವಂಶದ ಸ್ಥಾಪಕ ಯಾರು?|ಮಯೂರವರ್ಮ|ಕಾಕುಸ್ಥವರ್ಮ|ದುರ್ವಿನೀತ|ದಂತಿದುರ್ಗ
+ವಿಜ್ಞಾನ|3|ಜೀವಕೋಶದ 'ಶಕ್ತಿಕೇಂದ್ರ' ಎಂದು ಯಾವುದನ್ನು ಕರೆಯುತ್ತಾರೆ?|ಮೈಟೋಕಾಂಡ್ರಿಯಾ|ರೈಬೋಸೋಮ್|ನ್ಯೂಕ್ಲಿಯಸ್|ಗಾಲ್ಗಿ ಸಂಕೀರ್ಣ
+ವಿಜ್ಞಾನ|3|ಚಿನ್ನದ ರಾಸಾಯನಿಕ ಸಂಕೇತ ಯಾವುದು?|Au|Ag|Gd|Go
+ಗಣಿತ|3|ಇವುಗಳಲ್ಲಿ ಅವಿಭಾಜ್ಯ ಸಂಖ್ಯೆ ಯಾವುದು?|97|91|87|51
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|3|ಭಾರತದ ಮೊದಲ ಕೃತಕ ಉಪಗ್ರಹ ಯಾವುದು?|ಆರ್ಯಭಟ|ಭಾಸ್ಕರ|ರೋಹಿಣಿ|ಆ್ಯಪಲ್
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|3|ಸಂವಿಧಾನದ ಕರಡು ಸಮಿತಿಯ ಅಧ್ಯಕ್ಷರು ಯಾರು?|ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್|ಡಾ. ರಾಜೇಂದ್ರ ಪ್ರಸಾದ್|ಜವಾಹರಲಾಲ್ ನೆಹರು|ಬಿ.ಎನ್. ರಾವ್
+ಕನ್ನಡ|3|'ನಾಕುತಂತಿ' ಕವನ ಸಂಕಲನದ ಕವಿ ಯಾರು?|ದ.ರಾ. ಬೇಂದ್ರೆ|ಕುವೆಂಪು|ಗೋಪಾಲಕೃಷ್ಣ ಅಡಿಗ|ಜಿ.ಎಸ್. ಶಿವರುದ್ರಪ್ಪ
+ವಿಜ್ಞಾನ|3|ಬೆಳಕು ನಿರ್ವಾತದಲ್ಲಿ ಒಂದು ಸೆಕೆಂಡಿಗೆ ಸುಮಾರು ಎಷ್ಟು ದೂರ ಚಲಿಸುತ್ತದೆ?|3 ಲಕ್ಷ ಕಿ.ಮೀ|30 ಸಾವಿರ ಕಿ.ಮೀ|3 ಸಾವಿರ ಕಿ.ಮೀ|30 ಲಕ್ಷ ಕಿ.ಮೀ
+ಕರ್ನಾಟಕ|3|ಕರ್ನಾಟಕದ ಅತಿ ಎತ್ತರದ ಶಿಖರ ಯಾವುದು?|ಮುಳ್ಳಯ್ಯನಗಿರಿ|ಕುದುರೆಮುಖ|ಬ್ರಹ್ಮಗಿರಿ|ತಡಿಯಾಂಡಮೋಳ್
+ಗಣಿತ|3|2 ರ 10ನೇ ಘಾತ ಎಷ್ಟು?|1024|512|1000|2048`;
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function parse(text){
+  const good=[],bad=[];
+  text.split(/\r?\n/).forEach((line,i)=>{
+    if(!line.trim())return;
+    const p=line.split(line.includes("\t")?"\t":"|").map(s=>s.trim());
+    if(p.length!==7||p.some(s=>!s)||!["1","2","3"].includes(p[1])||new Set(p.slice(3)).size!==4){bad.push(i+1);return}
+    good.push({id:uid(),topic:p[0],level:+p[1],q:p[2],o:p.slice(3)});
+  });
+  return{good,bad};
+}
+
+const LIVES=[["fifty","50 : 50"],["aud","👥 ಪ್ರೇಕ್ಷಕರ ಮತ"],["call","📞 ಸ್ನೇಹಿತರಿಗೆ ಕರೆ"],["flip","🔄 ಪ್ರಶ್ನೆ ಬದಲಿಸಿ"]];
+const SOUNDS=[["intro","ಆರಂಭ"],["suspense","ಪ್ರಶ್ನೆ ನಡೆಯುವಾಗ (ಮತ್ತೆ ಮತ್ತೆ)"],["tick","ಕೊನೆಯ 10 ಸೆಕೆಂಡ್"],["lock","ಉತ್ತರ ಲಾಕ್"],["correct","ಸರಿ ಉತ್ತರ"],["wrong","ತಪ್ಪು ಉತ್ತರ"],["life","ಲೈಫ್‌ಲೈನ್"],["win","ಗೆಲುವು"]];
+const defaults=()=>({title:"ಶತಾಧಿಪತಿ",tag:"ಜ್ಞಾನವೇ ನಿಮ್ಮ ಶಕ್ತಿ!",logo:"",times:[30,45,60],points:[1,2,3,4,5,8,12,16,20,25,35,45,60,75,100],safe:[5,10],lives:{fifty:true,aud:true,call:true,flip:true},aud:"auto",sound:true,sounds:{},questions:parse(SAMPLES).good,used:[]});
+let S=defaults();
+
+/* ---------- storage (IndexedDB) ---------- */
+let db=null;
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open("shatadhipati",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function load(){return new Promise(res=>{if(!db)return res(null);const r=db.transaction("s").objectStore("s").get("state");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
+function save(){
+  if(!db)return toast("ಈ browser ನಲ್ಲಿ ಉಳಿಸಲು ಆಗುತ್ತಿಲ್ಲ. Pack ಇಳಿಸಿಕೊಳ್ಳಿ.");
+  try{const t=db.transaction("s","readwrite");t.objectStore("s").put(S,"state");t.onerror=t.onabort=()=>toast("ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ಜಾಗ ಸಾಕಿಲ್ಲದಿರಬಹುದು.")}catch(e){toast("ಉಳಿಸಲು ಆಗಲಿಲ್ಲ.")}
+}
+let toastT;
+function toast(m){$("toast").textContent=m;$("toast").classList.remove("hide");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.add("hide"),3500)}
+
+/* ---------- sound: synthesised, or the user's own file ---------- */
+let ac=null,loopT=null,loopAudio=null,playing=new Set();
+function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state==="suspended")ac.resume();return ac}
+function tone(f,start,dur,type="sine",vol=.15,slide){
+  const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+start;
+  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);
+}
+const SYNTH={
+  intro(){[196,262,330,392,523].forEach((f,i)=>tone(f,i*.16,.5,"sawtooth",.09));[262,330,392,523].forEach(f=>tone(f,.85,1.4,"triangle",.1))},
+  suspense(){tone(55,0,.5,"sine",.3);tone(55,.28,.4,"sine",.2);tone(110,0,1.6,"triangle",.05);tone(165,.8,.8,"triangle",.035)},
+  tick(){tone(1100,0,.07,"square",.08)},
+  lock(){tone(90,0,1.4,"sawtooth",.18,45);[330,349].forEach(f=>tone(f,0,1.2,"triangle",.07))},
+  correct(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.6,"triangle",.18))},
+  wrong(){tone(220,0,1.3,"sawtooth",.2,55);tone(233,0,1.3,"square",.08,58)},
+  life(){tone(300,0,.5,"sine",.2,1500);tone(450,.15,.5,"sine",.12,2000)},
+  win(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.17,.45,"square",.1));[523,659,784].forEach(f=>tone(f,1.4,1.6,"triangle",.14))}
+};
+function play(name){
+  if(!S.sound)return;
+  if(S.sounds[name]){const a=new Audio(S.sounds[name]);playing.add(a);a.onended=()=>playing.delete(a);a.play().catch(()=>{});return a}
+  SYNTH[name]();
+}
+function loopStart(){
+  loopStop();if(!S.sound)return;
+  if(S.sounds.suspense){loopAudio=play("suspense");if(loopAudio)loopAudio.loop=true}
+  else{SYNTH.suspense();loopT=setInterval(SYNTH.suspense,1600)}
+}
+function loopStop(){clearInterval(loopT);if(loopAudio){loopAudio.pause();playing.delete(loopAudio);loopAudio=null}}
+function hush(){loopStop();playing.forEach(a=>a.pause());playing.clear()}
+
+/* ---------- screens ---------- */
+function show(id){["home","game","result","settings"].forEach(s=>$(s).classList.toggle("hide",s!==id));scrollTo(0,0)}
+const topics=()=>[...new Set(S.questions.map(q=>q.topic))];
+function fillSelect(sel,first){const v=sel.value;sel.replaceChildren(el("option",{value:"",textContent:first}),...topics().map(t=>el("option",{value:t,textContent:t})));sel.value=topics().includes(v)?v:""}
+function home(){
+  hush();stopTimer();closeModal();G=null;
+  document.title=S.title;$("title").textContent=S.title;$("tagline").textContent=S.tag;
+  $("logo").replaceChildren(S.logo?el("img",{src:S.logo,alt:"logo"}):el("span",{textContent:"100"}));
+  fillSelect($("topic"),"ಎಲ್ಲ ವಿಷಯಗಳು");show("home");
+}
+function modal(...kids){$("box").replaceChildren(...kids);$("modal").classList.remove("hide")}
+function closeModal(){$("modal").classList.add("hide");clearInterval(callT)}
+const button=(text,fn,cls="")=>el("button",{className:"btn "+cls,textContent:text,onclick:fn});
+
+/* ---------- game ---------- */
+let G=null,timerId=null,callT=null,pending=[];
+const later=(fn,ms)=>{const g=G;pending.push(setTimeout(()=>{if(G===g&&g)fn()},ms))};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const tier=i=>i<5?1:i<10?2:3;
+function pick(level){
+  const free=G.pool.filter(q=>!G.asked.has(q.id));if(!free.length)return null;
+  const order=level===1?[1,2,3]:level===2?[2,3,1]:[3,2,1];
+  for(const l of order){
+    let c=free.filter(q=>q.level===l);if(!c.length)continue;
+    const fresh=c.filter(q=>!S.used.includes(q.id));
+    if(fresh.length)c=fresh;else S.used=S.used.filter(id=>!c.some(q=>q.id===id));
+    const q=c[Math.random()*c.length|0];G.asked.add(q.id);S.used.push(q.id);save();return q;
+  }
+}
+function start(){
+  const t=$("topic").value,pool=S.questions.filter(q=>!t||q.topic===t);
+  if(pool.length<S.points.length)return toast(`ಈ ವಿಷಯದಲ್ಲಿ ${pool.length} ಪ್ರಶ್ನೆಗಳಿವೆ. ಕನಿಷ್ಠ ${S.points.length} ಬೇಕು.`);
+  hush();ctx();pending.forEach(clearTimeout);pending=[];
+  G={pool,asked:new Set(),i:0,used:{},name:$("player").value.trim()};
+  show("game");drawLives();play("intro");
+  $("q").textContent=(G.name?G.name+", ":"")+"ಸಿದ್ಧರಾಗಿ!";$("opts").replaceChildren();$("actions").replaceChildren();
+  $("info").textContent="";$("secs").textContent="";drawLadder();G.busy=true;
+  later(ask,2200);
+}
+function drawLadder(){
+  $("ladder").replaceChildren(...S.points.map((p,i)=>el("li",{className:[S.safe.includes(i+1)||i===S.points.length-1?"safe":"",i<G.i?"done":"",i===G.i?"now":""].join(" ")},el("span",{textContent:i+1}),el("span",{textContent:p+" ಅಂಕ"}))));
+  const n=$("ladder").children[G.i];if(n&&innerWidth<=800)$("ladder").scrollLeft=n.offsetLeft-$("ladder").clientWidth/2;
+}
+function drawLives(){
+  $("lives").replaceChildren(...LIVES.filter(([k])=>S.lives[k]).map(([k,t])=>el("button",{className:"life",id:"l_"+k,textContent:t,disabled:!!G.used[k],onclick:()=>useLife(k)})));
+}
+function ask(q){
+  q=q||pick(tier(G.i));
+  if(!q)return toast("ಪ್ರಶ್ನೆಗಳು ಮುಗಿದಿವೆ");
+  G.q=q;G.opts=shuffle(q.o);G.ans=G.opts.indexOf(q.o[0]);G.sel=null;G.busy=false;G.locked=false;
+  $("q").textContent=q.q;
+  $("info").textContent=`ಪ್ರಶ್ನೆ ${G.i+1} / ${S.points.length}  •  ${S.points[G.i]} ಅಂಕ  •  ${q.topic}`;
+  $("opts").replaceChildren(...G.opts.map((o,i)=>el("button",{className:"opt hex",onclick:()=>choose(i)},el("div",{},el("div",{},el("i",{textContent:"ABCD"[i]+":"}),el("span",{textContent:o}))))));
+  $("actions").replaceChildren();drawLadder();drawLives();
+  G.total=G.left=S.times[tier(G.i)-1];drawTimer();loopStart();runTimer();
+}
+function drawTimer(){
+  $("secs").textContent=G.total?Math.ceil(G.left):"∞";
+  $("timer").style.setProperty("--p",(G.total?G.left/G.total*100:100)+"%");
+  $("timer").classList.toggle("low",G.total>0&&G.left<=10);
+}
+function stopTimer(){clearInterval(timerId)}
+function runTimer(){
+  stopTimer();if(!G.total)return;
+  let last=performance.now();
+  timerId=setInterval(()=>{
+    const now=performance.now(),before=Math.ceil(G.left);G.left=Math.max(0,G.left-(now-last)/1000);last=now;
+    const s=Math.ceil(G.left);drawTimer();
+    if(s!==before&&s<=10&&s>0)play("tick");
+    if(G.left<=0)finish("time");
+  },100);
+}
+function setLives(off){LIVES.forEach(([k])=>{const b=$("l_"+k);if(b)b.disabled=off||!!G.used[k]})}
+function choose(i){
+  if(!G||G.busy||G.locked||$("opts").children[i].classList.contains("gone"))return;
+  G.sel=i;[...$("opts").children].forEach((b,j)=>b.classList.toggle("sel",j===i));
+  $("actions").replaceChildren(el("b",{textContent:`ಉತ್ತರ ${"ABCD"[i]} ಲಾಕ್ ಮಾಡಲೇ?`}),button("🔒 ಲಾಕ್ ಮಾಡಿ",lock,"gold"),button("ಇಲ್ಲ",()=>{G.sel=null;[...$("opts").children].forEach(b=>b.classList.remove("sel"));$("actions").replaceChildren()}));
+}
+function lock(){
+  if(!G||G.sel===null||G.locked||G.busy)return;
+  G.locked=true;stopTimer();loopStop();setLives(true);$("walk").disabled=true;
+  [...$("opts").children].forEach(b=>b.disabled=true);$("actions").replaceChildren(el("b",{textContent:"ನೋಡೋಣ…"}));play("lock");
+  later(()=>{
+    $("walk").disabled=false;
+    const o=$("opts").children;o[G.ans].classList.remove("sel");o[G.ans].classList.add("ok");
+    if(G.sel===G.ans){
+      play("correct");G.i++;drawLadder();
+      if(G.i===S.points.length){G.busy=true;later(()=>finish("win"),1800);$("actions").replaceChildren();return}
+      const safe=S.safe.includes(G.i);
+      $("actions").replaceChildren(el("b",{textContent:safe?`ಸರಿ! ${S.points[G.i-1]} ಅಂಕ ಸುರಕ್ಷಿತ 🎉`:"ಸರಿ ಉತ್ತರ!"}),button("ಮುಂದಿನ ಪ್ರಶ್ನೆ ▶",()=>{if(G.locked){G.locked=false;ask()}},"gold"));
+    }else{o[G.sel].classList.remove("sel");o[G.sel].classList.add("no");play("wrong");$("actions").replaceChildren();G.busy=true;later(()=>finish("wrong"),2600)}
+  },2400);
+}
+function finish(why){
+  if(!G)return;
+  const n=S.points.length,earned=G.i?S.points[G.i-1]:0;
+  const safe=Math.max(0,...S.safe.filter(s=>s<=G.i));
+  const score=why==="win"?S.points[n-1]:why==="walk"?earned:safe?S.points[safe-1]:0;
+  const name=G.name?G.name+", ":"",right=G.q?G.q.o[0]:"";
+  stopTimer();hush();closeModal();pending.forEach(clearTimeout);pending=[];
+  const [icon,title]={win:["🏆",S.title+"!"],wrong:["❌","ತಪ್ಪು ಉತ್ತರ"],time:["⏰","ಸಮಯ ಮುಗಿಯಿತು"],walk:["👏","ಉತ್ತಮ ಆಟ"]}[why];
+  G=null;$("walk").disabled=false;
+  $("rIcon").textContent=icon;$("rTitle").textContent=title;
+  $("rText").replaceChildren(el("div",{textContent:`${name}ನೀವು ಗೆದ್ದದ್ದು ${score} ಅಂಕ`}),why==="win"?"":el("div",{textContent:"ಕೊನೆಯ ಪ್ರಶ್ನೆಯ ಸರಿ ಉತ್ತರ: "+right}));
+  show("result");if(why==="win")play("win");else if(why==="time")play("wrong");
+}
+
+/* ---------- lifelines ---------- */
+function useLife(k){
+  if(!G||G.busy||G.locked||G.used[k])return;
+  const visible=()=>[0,1,2,3].filter(i=>!$("opts").children[i].classList.contains("gone"));
+  if(k==="flip"){
+    const q=pick(tier(G.i));if(!q)return toast("ಬದಲಿಸಲು ಬೇರೆ ಪ್ರಶ್ನೆ ಇಲ್ಲ");
+    G.used.flip=true;stopTimer();play("life");ask(q);return;
+  }
+  G.used[k]=true;$("l_"+k).disabled=true;play("life");
+  if(k==="fifty"){
+    const out=shuffle([0,1,2,3].filter(i=>i!==G.ans)).slice(0,2);
+    out.forEach(i=>$("opts").children[i].classList.add("gone"));
+    if(out.includes(G.sel)){G.sel=null;[...$("opts").children].forEach(b=>b.classList.remove("sel"));$("actions").replaceChildren()}
+    return;
+  }
+  stopTimer();loopStop();
+  const resume=()=>{closeModal();if(G&&!G.locked){loopStart();runTimer()}};
+  if(k==="aud"){
+    const chart=v=>el("div",{className:"bars"},...[0,1,2,3].map(i=>el("div",{},el("b",{textContent:v[i]+"%"}),el("span",{style:`height:${v[i]*.7}%`}),el("b",{textContent:"ABCD"[i]}))));
+    const head=el("h2",{textContent:"👥 ಪ್ರೇಕ್ಷಕರ ಮತ"});
+    if(S.aud==="real"){
+      const inputs=[0,1,2,3].map(i=>el("input",{type:"number",min:0,value:0,disabled:!visible().includes(i)}));
+      modal(head,el("p",{textContent:"ಪ್ರತಿ ಉತ್ತರಕ್ಕೆ ಎಷ್ಟು ಜನ ಕೈ ಎತ್ತಿದರು?"}),el("div",{className:"grid"},...inputs.map((n,i)=>el("label",{},"ABCD"[i],n))),
+        button("ತೋರಿಸಿ",()=>{const c=inputs.map(n=>Math.max(0,+n.value||0)),sum=c.reduce((a,b)=>a+b,0);if(!sum)return toast("ಸಂಖ್ಯೆ ಹಾಕಿ");modal(head,chart(c.map(x=>Math.round(x*100/sum))),button("ಮುಂದುವರಿಸಿ",resume,"gold"))},"gold"));
+    }else{
+      const vis=visible(),v=[0,0,0,0];
+      /* audience is usually right, less so on hard questions */
+      const top=[62,50,38][tier(G.i)-1]+(Math.random()*14|0);v[G.ans]=vis.length===2?top+8:top;
+      let rest=100-v[G.ans];const others=vis.filter(i=>i!==G.ans);
+      others.forEach((i,n)=>{v[i]=n===others.length-1?rest:Math.round(rest/(others.length-n)*(.6+Math.random()*.8));rest-=v[i]});
+      modal(head,chart(v),button("ಮುಂದುವರಿಸಿ",resume,"gold"));
+    }
+  }
+  if(k==="call"){
+    let s=30;const clock=el("h1",{textContent:s});
+    modal(el("h2",{textContent:"📞 ಸ್ನೇಹಿತರಿಗೆ ಕರೆ"}),el("p",{textContent:"30 ಸೆಕೆಂಡ್ ಒಳಗೆ ನಿಮ್ಮ ಸ್ನೇಹಿತರನ್ನು ಕೇಳಿ."}),clock,button("ಕರೆ ಮುಗಿಸಿ",resume,"gold"));
+    callT=setInterval(()=>{clock.textContent=--s;if(s<=5&&s>0)play("tick");if(s<=0)resume()},1000);
+  }
+}
+
+/* ---------- settings ---------- */
+let editId=null;
+const readFile=(file,as="DataURL")=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r["readAs"+as](file)});
+function openSettings(){
+  hush();
+  $("sTitle").value=S.title;$("sTag").value=S.tag;[1,2,3].forEach(i=>$("sT"+i).value=S.times[i-1]);
+  $("sPts").value=S.points.join(", ");$("sSafe").value=S.safe.join(", ");$("sAud").value=S.aud;$("sSound").checked=S.sound;
+  $("sLives").replaceChildren(...LIVES.map(([k,t])=>el("label",{className:"chk"},el("input",{type:"checkbox",checked:S.lives[k],onchange:e=>{S.lives[k]=e.target.checked;save()}}),t)));
+  drawSounds();clearForm();drawList();show("settings");
+}
+function readGameTab(){
+  S.title=$("sTitle").value.trim()||"ಶತಾಧಿಪತಿ";S.tag=$("sTag").value.trim();
+  S.times=[1,2,3].map(i=>Math.min(600,Math.max(0,Math.round(+$("sT"+i).value||0))));
+  const nums=s=>s.split(/[,\s]+/).filter(Boolean).map(Number);
+  const p=nums($("sPts").value);
+  if(p.length&&p.every((n,i)=>n>0&&(!i||n>p[i-1])))S.points=p;else toast("ಅಂಕಗಳು ಏರಿಕೆ ಕ್ರಮದಲ್ಲಿರಬೇಕು. ಹಳೆಯ ಏಣಿಯೇ ಉಳಿದಿದೆ.");
+  S.safe=nums($("sSafe").value).filter(n=>Number.isInteger(n)&&n>0&&n<S.points.length);
+  S.aud=$("sAud").value;save();
+}
+function drawSounds(){
+  $("sounds").replaceChildren(...SOUNDS.map(([k,t])=>el("div",{className:"item"},
+    el("div",{},el("b",{textContent:t}),el("div",{className:"muted",textContent:S.sounds[k]?"ನಿಮ್ಮ ಶಬ್ದ":"ಆಟದ ಶಬ್ದ"}),
+      el("input",{type:"file",accept:"audio/*",onchange:async e=>{const f=e.target.files[0];if(!f)return;if(f.size>4*1024*1024)return toast("4 MB ಗಿಂತ ಚಿಕ್ಕ file ಹಾಕಿ");S.sounds[k]=await readFile(f);save();drawSounds()}})),
+    el("div",{className:"row"},
+      button("▶",()=>{hush();const was=S.sound;S.sound=true;play(k);S.sound=was},"small"),
+      button("■",hush,"small"),
+      button("ಮೂಲ ಶಬ್ದ",()=>{hush();delete S.sounds[k];save();drawSounds()},"small")))));
+}
+function clearForm(){editId=null;["fQ","f0","f1","f2","f3"].forEach(i=>$(i).value="");$("formHead").textContent="ಹೊಸ ಪ್ರಶ್ನೆ ಸೇರಿಸಿ"}
+function shown(){const f=$("filter").value;return S.questions.filter(q=>!f||q.topic===f)}
+function drawList(){
+  fillSelect($("filter"),"ಎಲ್ಲ ವಿಷಯಗಳು");
+  $("tl").replaceChildren(...topics().map(t=>el("option",{value:t})));
+  const list=shown(),n=l=>list.filter(q=>q.level===l).length;
+  $("count").textContent=`ಒಟ್ಟು ${list.length} ಪ್ರಶ್ನೆಗಳು (ಸುಲಭ ${n(1)}, ಮಧ್ಯಮ ${n(2)}, ಕಠಿಣ ${n(3)})`;
+  $("list").replaceChildren(...list.map(q=>el("div",{className:"item"},
+    el("div",{},el("div",{textContent:q.q}),el("div",{className:"muted",textContent:`${q.topic} • ಮಟ್ಟ ${q.level} • ಉತ್ತರ: ${q.o[0]}`})),
+    el("div",{className:"row"},
+      button("ತಿದ್ದು",()=>{editId=q.id;$("fTopic").value=q.topic;$("fLevel").value=q.level;$("fQ").value=q.q;q.o.forEach((o,i)=>$("f"+i).value=o);$("formHead").textContent="ಪ್ರಶ್ನೆ ತಿದ್ದುತ್ತಿದ್ದೀರಿ";$("formHead").scrollIntoView()},"small"),
+      button("ಅಳಿಸು",()=>{if(!confirm("ಈ ಪ್ರಶ್ನೆ ಅಳಿಸಲೇ?"))return;S.questions=S.questions.filter(x=>x.id!==q.id);if(editId===q.id)clearForm();save();drawList()},"small red")))));
+}
+$("saveQ").onclick=()=>{
+  const q={id:editId||uid(),topic:$("fTopic").value.trim(),level:+$("fLevel").value,q:$("fQ").value.trim(),o:[0,1,2,3].map(i=>$("f"+i).value.trim())};
+  if(!q.topic||!q.q||q.o.some(o=>!o))return toast("ಎಲ್ಲ ಖಾನೆಗಳನ್ನೂ ತುಂಬಿ");
+  if(new Set(q.o).size!==4)return toast("ನಾಲ್ಕು ಉತ್ತರಗಳೂ ಬೇರೆ ಬೇರೆ ಇರಬೇಕು");
+  const i=S.questions.findIndex(x=>x.id===q.id);i<0?S.questions.push(q):S.questions[i]=q;
+  save();clearForm();drawList();toast("ಉಳಿಯಿತು ✔");
+};
+$("clearQ").onclick=clearForm;
+$("addBulk").onclick=()=>{
+  const{good,bad}=parse($("bulk").value);S.questions.push(...good);if(good.length)save();
+  $("bulk").value=$("bulk").value.split(/\r?\n/).filter((_,i)=>bad.includes(i+1)).join("\n");drawList();
+  toast(`${good.length} ಸೇರಿದವು`+(bad.length?`, ${bad.length} ಸಾಲು ಸರಿಯಿಲ್ಲ (ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಉಳಿದಿವೆ)`:""));
+};
+$("filter").onchange=drawList;
+$("delTopic").onclick=()=>{const l=shown();if(!l.length||!confirm(`${l.length} ಪ್ರಶ್ನೆಗಳನ್ನು ಅಳಿಸಲೇ?`))return;S.questions=S.questions.filter(q=>!l.includes(q));clearForm();save();drawList()};
+$("samples").onclick=()=>{const have=new Set(S.questions.map(q=>q.q)),add=parse(SAMPLES).good.filter(q=>!have.has(q.q));S.questions.push(...add);save();drawList();toast(add.length+" ಮಾದರಿ ಪ್ರಶ್ನೆಗಳು ಸೇರಿದವು")};
+$("sLogo").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{const c=el("canvas",{width:400,height:400}),s=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,400,400);S.logo=c.toDataURL("image/png");save();toast("Logo ಹಾಕಲಾಯಿತು ✔")};
+  img.onerror=()=>toast("ಈ ಚಿತ್ರ ತೆರೆಯಲು ಆಗಲಿಲ್ಲ");img.src=await readFile(f);
+};
+$("noLogo").onclick=()=>{S.logo="";$("sLogo").value="";save();toast("Logo ತೆಗೆಯಲಾಯಿತು")};
+$("sSound").onchange=e=>{S.sound=e.target.checked;if(!S.sound)hush();save();drawMute()};
+["sTitle","sTag","sT1","sT2","sT3","sPts","sSafe","sAud"].forEach(i=>$(i).addEventListener("change",readGameTab));
+$("exp").onclick=()=>{
+  const{used,...pack}=S;
+  const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify({app:"shatadhipati",...pack})],{type:"application/json"})),download:"shatadhipati-pack.json"});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+/* only accept well-formed data from a pack file */
+function clean(p){
+  if(!p||p.app!=="shatadhipati"||!Array.isArray(p.questions))throw 0;
+  const d=defaults(),str=(v,x)=>typeof v==="string"?v:x,nums=a=>Array.isArray(a)&&a.every(n=>Number.isFinite(n)&&n>=0);
+  d.title=str(p.title,d.title);d.tag=str(p.tag,d.tag);
+  if(str(p.logo,"").startsWith("data:image/"))d.logo=p.logo;
+  if(nums(p.times)&&p.times.length===3)d.times=p.times;
+  if(nums(p.points)&&p.points.length)d.points=p.points;
+  if(nums(p.safe))d.safe=p.safe;
+  if(p.lives)LIVES.forEach(([k])=>d.lives[k]=!!p.lives[k]);
+  d.aud=p.aud==="real"?"real":"auto";d.sound=p.sound!==false;
+  SOUNDS.forEach(([k])=>{const v=p.sounds&&p.sounds[k];if(str(v,"").startsWith("data:"))d.sounds[k]=v});
+  d.questions=p.questions.filter(q=>q&&typeof q.q==="string"&&typeof q.topic==="string"&&[1,2,3].includes(q.level)&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(o=>typeof o==="string")).map(q=>({id:str(q.id,uid()),topic:q.topic,level:q.level,q:q.q,o:q.o}));
+  return d;
+}
+$("imp").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=clean(JSON.parse(await readFile(f,"Text")));if(confirm("ಈಗಿರುವ ಸೆಟ್ಟಿಂಗ್ಸ್ ಮತ್ತು ಪ್ರಶ್ನೆಗಳು ಬದಲಾಗುತ್ತವೆ. ಮುಂದುವರಿಸಲೇ?")){S=d;save();drawMute();openSettings();toast("Pack ತೆರೆಯಿತು ✔")}}
+  catch(err){toast("ಇದು ಸರಿಯಾದ pack file ಅಲ್ಲ")}
+  e.target.value="";
+};
+$("reset").onclick=()=>{if(confirm("ನೀವು ಸೇರಿಸಿದ ಎಲ್ಲವೂ ಅಳಿಸುತ್ತದೆ. ಖಚಿತವೇ?")){S=defaults();save();drawMute();openSettings()}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{hush();document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".tabp").forEach(p=>p.classList.toggle("hide",p.id!==b.dataset.t))});
+
+/* ---------- buttons and keys ---------- */
+function drawMute(){$("mute").textContent=S.sound?"🔊":"🔇"}
+$("start").onclick=start;$("again").onclick=()=>{fillSelect($("topic"),"ಎಲ್ಲ ವಿಷಯಗಳು");start();if(!G)home()};
+$("toHome").onclick=home;$("openSet").onclick=openSettings;$("closeSet").onclick=()=>{readGameTab();home()};
+$("full").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.()?.catch(()=>toast("ಪೂರ್ಣ ಪರದೆ ಆಗಲಿಲ್ಲ"))};
+$("mute").onclick=()=>{S.sound=!S.sound;save();drawMute();if(!S.sound)hush();else if(G&&!G.busy&&!G.locked)loopStart()};
+$("exit").onclick=()=>modal(el("h2",{textContent:"ಆಟ ನಿಲ್ಲಿಸಿ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಲೇ?"}),el("div",{className:"row"},button("ಹೌದು",()=>{pending.forEach(clearTimeout);pending=[];$("walk").disabled=false;home()},"red"),button("ಇಲ್ಲ",closeModal,"gold")));
+$("walk").onclick=()=>{
+  if(!G||!G.q)return;
+  if(G.busy)return;
+  const v=G.i?S.points[G.i-1]:0;
+  modal(el("h2",{textContent:`${v} ಅಂಕ ತೆಗೆದುಕೊಂಡು ಆಟ ಬಿಡುತ್ತೀರಾ?`}),el("div",{className:"row"},button("ಹೌದು",()=>finish("walk"),"red"),button("ಆಟ ಮುಂದುವರಿಸಿ",closeModal,"gold")));
+};
+document.addEventListener("keydown",e=>{
+  if(!G||$("game").classList.contains("hide")||!$("modal").classList.contains("hide"))return;
+  const k=e.key.toLowerCase(),i="abcd".indexOf(k)>=0?"abcd".indexOf(k):"1234".indexOf(k);
+  if(k.length===1&&i>=0&&$("opts").children[i])choose(i);
+  else if(k==="enter"){e.preventDefault();const b=$("actions").querySelector(".gold");if(b)b.click()}
+});
+
+(async()=>{db=await openDB();const saved=await load();if(saved)S=Object.assign(defaults(),saved);drawMute();home()})();
+</script>
+</body>
+</html>
