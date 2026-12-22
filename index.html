@@ -39,6 +39,7 @@ button:disabled{cursor:default}
 .big{width:100%;max-width:380px;font-size:23px;font-weight:800;padding:16px;border-radius:50px;border:2px solid var(--line);background:linear-gradient(#27348f,#121954)}
 .big.gold{background:linear-gradient(#ffe08a,#e59a12);color:#1a1200;border-color:#fff2c4}
 #join input{width:100%;max-width:380px;text-align:center}
+.qimg{max-width:min(92%,560px);max-height:26vh;object-fit:contain;border-radius:12px;border:3px solid var(--line);background:#fff}
 .pin{font-size:28px!important;font-weight:800;letter-spacing:3px}
 #vRole.me{background:var(--gold);color:#140e00;border-radius:30px;padding:6px 18px}
 #vWait+#vGame{margin:0}
@@ -178,6 +179,7 @@ body.sideopen #stage{padding-bottom:44vh}
       </div>
     </div>
     <div id="middle"><div id="timer"><b id="secs"></b></div><div id="info"></div></div>
+    <img id="qimg" class="qimg hide" alt="">
     <div id="qbox" class="hex" style="margin:0 auto"><div><div id="q"></div></div></div>
     <div id="opts" style="margin-left:auto;margin-right:auto"></div>
     <div id="actions" class="row"></div>
@@ -207,6 +209,7 @@ body.sideopen #stage{padding-bottom:44vh}
     <div class="row" id="vLives"></div>
     <div class="timer" id="vTimer"><b id="vSecs"></b></div>
     <div class="info" id="vInfo"></div>
+    <img id="vimg" class="qimg hide" alt="">
     <div class="hex qbox"><div><div id="vq"></div></div></div>
     <div class="opts" id="vOpts"></div>
     <div id="vSide" class="hide"></div>
@@ -2672,7 +2675,7 @@ const defaults=()=>({title:"ಶತಾಧಿಪತಿ",tag:"ಜ್ಞಾನವೇ
 /* bring data saved by the earlier version up to date */
 function upgrade(o){
   const d=Object.assign(defaults(),o);
-  d.questions=d.questions.map(q=>({id:q.id,topic:q.topic,level:q.level?LV(q.level):(SAMPLE_LEVEL[q.q]||2),q:q.q,o:q.o}));
+  d.questions=d.questions.map(q=>({id:q.id,topic:q.topic,level:q.level?LV(q.level):(SAMPLE_LEVEL[q.q]||2),q:q.q,o:q.o,...(typeof q.img==="string"&&q.img.startsWith("data:image/")?{img:q.img}:{})}));
   d.topics=[...new Set([...(o.topics||[]),...d.questions.map(q=>q.topic),...(o.topics?[]:SAMPLE_TOPICS)])];
   d.lives={fifty:d.lives.fifty!==false,aud:d.lives.aud!==false,call:d.lives.call!==false};
   return d;
@@ -2821,7 +2824,7 @@ function show(id){["home","host","join","game","result","settings","view"].forEa
 const topics=()=>S.topics;
 function fillSelect(sel,first){const v=sel.value;sel.replaceChildren(el("option",{value:"",textContent:first}),...topics().map(t=>el("option",{value:t,textContent:t})));sel.value=topics().includes(v)?v:""}
 function home(){
-  hush();stopTimer();closeModal();closeSide();G=null;
+  hush();stopTimer();closeModal();closeSide();G=null;setImg("");
   document.title=S.title;$("title").textContent=S.title;$("tagline").textContent=S.tag;
   drawRoomButtons();
   $("logo").replaceChildren(S.logo?el("img",{src:S.logo,alt:"logo"}):el("span",{textContent:"100"}));
@@ -2838,6 +2841,7 @@ let G=null,timerId=null,callT=null,pending=[];
 const later=(fn,ms)=>{const g=G;pending.push(setTimeout(()=>{if(G===g&&g)fn()},ms))};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const tier=i=>i<5?1:i<10?2:3;
+function setImg(src,id){const m=$("qimg");if(src){m.src=src;m.dataset.id=id;m.classList.remove("hide")}else{m.removeAttribute("src");m.dataset.id="";m.classList.add("hide")}}
 function pick(){
   const free=G.pool.filter(q=>!G.asked.has(q.id));if(!free.length)return null;
   const w=tier(G.i),order=[1,2,3].sort((a,b)=>Math.abs(a-w)-Math.abs(b-w)||a-b); /* the right level first, else the nearest one */
@@ -2854,7 +2858,7 @@ function start(){
   if(pool.length<S.points.length)return toast(`ಈ ವಿಷಯದಲ್ಲಿ ${pool.length} ಪ್ರಶ್ನೆಗಳಿವೆ. ಕನಿಷ್ಠ ${S.points.length} ಬೇಕು.`);
   hush();warm();pending.forEach(clearTimeout);pending=[];
   G={pool,asked:new Set(),i:0,used:{},name:$("player").value.trim()};
-  show("game");drawLives();play("intro");
+  setImg("");show("game");drawLives();play("intro");
   $("q").textContent=(G.name?G.name+", ":"")+"ಸಿದ್ಧರಾಗಿ!";$("opts").replaceChildren();$("actions").replaceChildren();
   $("info").textContent="";$("secs").textContent="";drawLadder();G.busy=true;
   later(ask,4300);
@@ -2870,7 +2874,7 @@ function ask(){
   const q=pick();
   if(!q)return toast("ಪ್ರಶ್ನೆಗಳು ಮುಗಿದಿವೆ");
   G.q=q;G.opts=shuffle(q.o);G.ans=G.opts.indexOf(q.o[0]);G.sel=null;G.busy=false;G.locked=false;
-  $("q").textContent=q.q;
+  $("q").textContent=q.q;setImg(q.img,q.id);
   $("info").textContent=`ಪ್ರಶ್ನೆ ${G.i+1} / ${S.points.length}  •  ${S.points[G.i]} ಅಂಕ  •  ${q.topic}`;
   $("opts").replaceChildren(...G.opts.map((o,i)=>el("button",{className:"opt hex",onclick:()=>choose(i)},el("div",{},el("div",{},el("i",{textContent:"ABCD"[i]+":"}),el("span",{textContent:o}))))));
   $("actions").replaceChildren();drawLadder();drawLives();
@@ -2923,7 +2927,7 @@ function finish(why){
   const name=G.name?G.name+", ":"",right=G.q?G.q.o[0]:"";
   stopTimer();hush();closeModal();closeSide();pending.forEach(clearTimeout);pending=[];
   const [icon,title]={win:["🏆",S.title+"!"],wrong:["❌","ತಪ್ಪು ಉತ್ತರ"],time:["⏰","ಸಮಯ ಮುಗಿಯಿತು"],walk:["👏","ಉತ್ತಮ ಆಟ"]}[why];
-  G=null;$("walk").disabled=false;
+  G=null;setImg("");$("walk").disabled=false;
   $("rIcon").textContent=icon;$("rTitle").textContent=title;
   $("rText").replaceChildren(el("div",{textContent:`${name}ನೀವು ಗೆದ್ದದ್ದು ${score} ಅಂಕ`}),why==="win"?"":el("div",{textContent:"ಕೊನೆಯ ಪ್ರಶ್ನೆಯ ಸರಿ ಉತ್ತರ: "+right}));
   show("result");if(why==="win")play("win");else if(why==="time")play("wrong");
@@ -3027,14 +3031,27 @@ function drawSounds(){
 }
 /* question form, used both for a new question and inside the edit box */
 let lastLevel=1;
+/* pictures are shrunk so they stay light to store and to send to the other screens */
+const shrink=(file,max=800)=>new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),i=new Image();
+  i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=el("canvas",{width:Math.max(1,Math.round(i.width*k)),height:Math.max(1,Math.round(i.height*k))}),x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.78))};
+  i.onerror=()=>{URL.revokeObjectURL(u);rej()};i.src=u;
+});
 function qForm(q){
   const topic=el("select",{},...topics().map(t=>el("option",{value:t,textContent:t})));if(q.topic)topic.value=q.topic;
   const level=el("select",{},...[1,2,3].map(v=>el("option",{value:v,textContent:LNAME[v]})));level.value=q.level||lastLevel;
   const text=el("textarea",{value:q.q||""});
+  let img=q.img||"";
+  const prev=el("img",{src:img,alt:"",style:"max-height:130px;max-width:100%;object-fit:contain;border-radius:8px;background:#fff"+(img?"":";display:none")});
+  const pick=el("input",{type:"file",accept:"image/*",onchange:async e=>{const f=e.target.files[0];if(!f)return;
+    try{img=await shrink(f);prev.src=img;prev.style.display=""}catch(err){toast("ಈ ಚಿತ್ರ ತೆರೆಯಲು ಆಗಲಿಲ್ಲ")}}});
+  const imgBox=el("div",{style:"display:flex;flex-direction:column;gap:6px;align-items:flex-start"},el("b",{textContent:"🖼 ಚಿತ್ರ (ಬೇಕಿದ್ದರೆ ಮಾತ್ರ)"}),pick,prev,
+    button("ಚಿತ್ರ ತೆಗೆಯಿರಿ",()=>{img="";pick.value="";prev.style.display="none"},"small"));
   const ans=[0,1,2,3].map(i=>el("input",{type:"text",value:q.o?q.o[i]:""}));
-  const nodes=[el("div",{className:"grid"},el("label",{},"ವಿಷಯ",topic),el("label",{},"ಕಠಿಣತೆ",level)),el("label",{},"ಪ್ರಶ್ನೆ",text),el("div",{className:"grid"},...ans.map((a,i)=>el("label",{},["✅ ಸರಿ ಉತ್ತರ","ತಪ್ಪು 1","ತಪ್ಪು 2","ತಪ್ಪು 3"][i],a)))];
+  const nodes=[el("div",{className:"grid"},el("label",{},"ವಿಷಯ",topic),el("label",{},"ಕಠಿಣತೆ",level)),el("label",{},"ಪ್ರಶ್ನೆ",text),imgBox,el("div",{className:"grid"},...ans.map((a,i)=>el("label",{},["✅ ಸರಿ ಉತ್ತರ","ತಪ್ಪು 1","ತಪ್ಪು 2","ತಪ್ಪು 3"][i],a)))];
   const read=()=>{
-    const r={id:q.id||uid(),topic:topic.value,level:+level.value,q:text.value.trim(),o:ans.map(a=>a.value.trim())};
+    const r={id:q.id||uid(),topic:topic.value,level:+level.value,q:text.value.trim(),o:ans.map(a=>a.value.trim())};if(img)r.img=img;
     if(!r.topic)return toast("ಮೊದಲು ಒಂದು ವಿಷಯ ಸೇರಿಸಿ");
     if(!r.q||r.o.some(o=>!o))return toast("ಎಲ್ಲ ಖಾನೆಗಳನ್ನೂ ತುಂಬಿ");
     if(new Set(r.o).size!==4)return toast("ನಾಲ್ಕು ಉತ್ತರಗಳೂ ಬೇರೆ ಬೇರೆ ಇರಬೇಕು");
@@ -3079,7 +3096,7 @@ function drawList(){
   $("count").textContent=`${list.length} ಪ್ರಶ್ನೆಗಳು (ಸುಲಭ ${cnt(list,1)}, ಮಧ್ಯಮ ${cnt(list,2)}, ಕಠಿಣ ${cnt(list,3)})`
     +(low.length?`  ⚠ ${low.map(l=>LNAME[l]).join(", ")} ಪ್ರಶ್ನೆಗಳು ಸಾಲದು (ಪ್ರತಿ ಹಂತಕ್ಕೆ ಕನಿಷ್ಠ ${need(low[0])} ಬೇಕು)`:"");
   $("list").replaceChildren(...list.map(q=>el("div",{className:"item"},
-    el("div",{},el("div",{textContent:q.q}),el("div",{className:"muted",textContent:`${q.topic} • ${LNAME[LV(q.level)]} • ಉತ್ತರ: ${q.o[0]}`})),
+    el("div",{},el("div",{textContent:q.q}),el("div",{className:"muted",textContent:`${q.topic} • ${LNAME[LV(q.level)]} • ಉತ್ತರ: ${q.o[0]}${q.img?" • 🖼":""}`})),
     el("div",{className:"row"},
       button("ತಿದ್ದು",()=>editQ(q),"small"),
       button("ಅಳಿಸು",()=>{if(!confirm("ಈ ಪ್ರಶ್ನೆ ಅಳಿಸಲೇ?"))return;S.questions=S.questions.filter(x=>x.id!==q.id);save();drawList()},"small red")))));
@@ -3123,7 +3140,7 @@ function clean(p){
   d.aud=p.aud==="real"?"real":"auto";d.fifty=p.fifty==="random"?"random":"ask";d.sound=p.sound!==false;
   if(Number.isFinite(p.vol))d.vol=Math.min(100,Math.max(0,p.vol));if(Number.isFinite(p.wait))d.wait=Math.min(15,Math.max(2,p.wait));
   SOUNDS.forEach(([k])=>{const v=p.sounds&&p.sounds[k];if(str(v,"").startsWith("data:"))d.sounds[k]=v});
-  d.questions=p.questions.filter(q=>q&&typeof q.q==="string"&&typeof q.topic==="string"&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(o=>typeof o==="string")).map(q=>({id:str(q.id,uid()),topic:q.topic,level:LV(q.level),q:q.q,o:q.o}));
+  d.questions=p.questions.filter(q=>q&&typeof q.q==="string"&&typeof q.topic==="string"&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(o=>typeof o==="string")).map(q=>({id:str(q.id,uid()),topic:q.topic,level:LV(q.level),q:q.q,o:q.o,...(typeof q.img==="string"&&q.img.startsWith("data:image/")?{img:q.img}:{})}));
   d.topics=[...new Set([...(Array.isArray(p.topics)?p.topics.filter(t=>typeof t==="string"&&t):[]),...d.questions.map(q=>q.topic)])];
   return d;
 }
@@ -3176,7 +3193,7 @@ function snapshot(){
   if(scr!=="game"||!G)return{scr:"wait"};
   const side=$("side"),open=!side.classList.contains("hide");
   return{scr:"game",info:$("info").textContent,secs:$("secs").textContent,p:$("timer").style.getPropertyValue("--p"),low:$("timer").classList.contains("low"),
-    q:$("q").textContent,
+    q:$("q").textContent,img:$("qimg").dataset.id||"",
     opts:[...$("opts").children].map(b=>({t:b.querySelector("span").textContent,c:["sel","ok","no","gone"].filter(c=>b.classList.contains(c)).join(" ")})),
     lives:LIVES.filter(([k])=>S.lives[k]).map(([k,t])=>({t,used:!!G.used[k]})),
     side:open?{title:side.querySelector("h2")?.textContent||"",count:side.querySelector(".count")?.textContent||"",bars:[...side.querySelectorAll(".bars span")].map(s=>parseInt(s.previousSibling.textContent)||0)}:null,
@@ -3187,10 +3204,12 @@ function pushState(){
   if(!net)return;
   const st=snapshot(),j=JSON.stringify(st);
   if(j===lastState)return;
+  const id=st.img||"";
+  if(id!==(net.imgSent||"")){net.imgSent=id;if(id)broadcast({t:"img",id,src:$("qimg").src})}
   lastState=j;broadcast({t:"state",st});
 }
 const broadcast=m=>{if(net)net.conns.forEach((d,c)=>send(c,m))};
-const hello=(c,d)=>{send(c,{t:"hello",title:S.title,tag:S.tag,logo:S.logo});send(c,{t:"role",player:d.id===net.player});send(c,{t:"state",st:snapshot()})};
+const hello=(c,d)=>{send(c,{t:"hello",title:S.title,tag:S.tag,logo:S.logo});send(c,{t:"role",player:d.id===net.player});send(c,{t:"state",st:snapshot()});const m=$("qimg");if(m.dataset.id)send(c,{t:"img",id:m.dataset.id,src:m.src})};
 
 /* ----- host screen ----- */
 function statusLines(){
@@ -3318,6 +3337,7 @@ function receive(m){
   else if(m.t==="role"){cli.player=!!m.player;$("vOpts").dataset.key="";drawView()}
   else if(m.t==="state"){cli.st=m.st;drawView()}
   else if(m.t==="sfx"){if(SOUNDS.some(([k])=>k===m.name)){cli.tier=m.tier;cli.wait=Math.min(15,Math.max(2,+m.wait||5));play(m.name,!!m.loop)}}
+  else if(m.t==="img"){if(typeof m.src==="string"&&m.src.startsWith("data:image/")&&m.src.length<900000){cli.img={id:String(m.id),src:m.src};drawView()}}
   else if(m.t==="hush")hush();
   else if(m.t==="taken"){leave();toast("ಈ PIN ನಲ್ಲಿ ಒಬ್ಬ ಸ್ಪರ್ಧಿ ಈಗಾಗಲೇ ಇದ್ದಾರೆ")}
   else if(m.t==="closed"){leave();toast("ಆಟ ನಡೆಸುವವರು PIN ಮುಚ್ಚಿದರು")}
@@ -3342,6 +3362,9 @@ function drawView(){
     $("vInfo").textContent=st.info;$("vSecs").textContent=st.secs;
     $("vTimer").style.setProperty("--p",st.p||"100%");$("vTimer").classList.toggle("low",!!st.low);
     $("vTimer").classList.toggle("hide",!st.secs);$("vq").textContent=st.q;
+    const iid=st.img&&cli.img&&cli.img.id===st.img?st.img:"",vi=$("vimg");
+    if(vi.dataset.id!==iid){vi.dataset.id=iid;if(iid)vi.src=cli.img.src;else vi.removeAttribute("src")}
+    vi.classList.toggle("hide",!iid);
     $("vLives").replaceChildren(...st.lives.map(l=>el("span",{className:"life"+(l.used?" used":""),textContent:l.t})));
     /* rebuild only on change, so the reveal animation is not restarted */
     const key=JSON.stringify([st.opts,st.locked,st.busy]);
