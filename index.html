@@ -265,7 +265,7 @@ body.sideopen #stage{padding-bottom:44vh}
     <div><button class="btn gold small" id="saveQ">ಪ್ರಶ್ನೆ ಉಳಿಸಿ</button></div>
     <hr>
     <label>Excel / Sheet ನಿಂದ ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ
-      <span class="muted">ಕಾಲಮ್ ಕ್ರಮ: ವಿಷಯ, ಪ್ರಶ್ನೆ, ಸರಿ ಉತ್ತರ, ತಪ್ಪು 1, ತಪ್ಪು 2, ತಪ್ಪು 3. Copy ಮಾಡಿ ಇಲ್ಲಿ paste ಮಾಡಿ (ಅಥವಾ | ಹಾಕಿ ಬರೆಯಿರಿ). ಹೊಸ ವಿಷಯ ತಾನಾಗಿಯೇ ಸೇರುತ್ತದೆ.</span>
+      <span class="muted">ಕಾಲಮ್ ಕ್ರಮ: ವಿಷಯ, ಪ್ರಶ್ನೆ, ಸರಿ ಉತ್ತರ, ತಪ್ಪು 1, ತಪ್ಪು 2, ತಪ್ಪು 3, ಕಠಿಣತೆ (1 ಸುಲಭ, 2 ಮಧ್ಯಮ, 3 ಕಠಿಣ; ಬರೆಯದಿದ್ದರೆ ಮಧ್ಯಮ). Copy ಮಾಡಿ ಇಲ್ಲಿ paste ಮಾಡಿ (ಅಥವಾ | ಹಾಕಿ ಬರೆಯಿರಿ). ಹೊಸ ವಿಷಯ ತಾನಾಗಿಯೇ ಸೇರುತ್ತದೆ.</span>
       <textarea id="bulk"></textarea></label>
     <div><button class="btn small" id="addBulk">ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ</button></div>
     <hr>
@@ -2607,55 +2607,63 @@ const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 
 /* ---------- sample questions: topic, question, correct, wrong x3 ---------- */
-const SAMPLES=`ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಒಂದು ವಾರದಲ್ಲಿ ಎಷ್ಟು ದಿನಗಳಿವೆ?|7|5|6|8
-ಕರ್ನಾಟಕ|ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?|ಬೆಂಗಳೂರು|ಮೈಸೂರು|ಹುಬ್ಬಳ್ಳಿ|ಮಂಗಳೂರು
-ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ರಾಷ್ಟ್ರೀಯ ಪಕ್ಷಿ ಯಾವುದು?|ನವಿಲು|ಗಿಳಿ|ಕೋಗಿಲೆ|ಪಾರಿವಾಳ
-ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ರಾಷ್ಟ್ರೀಯ ಪ್ರಾಣಿ ಯಾವುದು?|ಹುಲಿ|ಸಿಂಹ|ಆನೆ|ಕುದುರೆ
-ವಿಜ್ಞಾನ|ಸಸ್ಯಗಳು ಆಹಾರ ತಯಾರಿಸುವ ಕ್ರಿಯೆ ಯಾವುದು?|ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ|ಉಸಿರಾಟ|ಜೀರ್ಣಕ್ರಿಯೆ|ಬಾಷ್ಪೀಭವನ
-ಗಣಿತ|8 × 7 = ?|56|48|54|64
-ವಿಜ್ಞಾನ|ಸೂರ್ಯ ಯಾವ ದಿಕ್ಕಿನಲ್ಲಿ ಉದಯಿಸುತ್ತಾನೆ?|ಪೂರ್ವ|ಪಶ್ಚಿಮ|ಉತ್ತರ|ದಕ್ಷಿಣ
-ಕನ್ನಡ|ಇವುಗಳಲ್ಲಿ ಕನ್ನಡ ವರ್ಣಮಾಲೆಯ ಮೊದಲ ಅಕ್ಷರ ಯಾವುದು?|ಅ|ಕ|ಆ|ಇ
-ಗಣಿತ|ಒಂದು ಡಜನ್ ಎಂದರೆ ಎಷ್ಟು?|12|10|20|24
-ವಿಜ್ಞಾನ|ನಾವು ಉಸಿರಾಡುವಾಗ ದೇಹ ಮುಖ್ಯವಾಗಿ ಬಳಸುವ ಅನಿಲ ಯಾವುದು?|ಆಮ್ಲಜನಕ|ಸಾರಜನಕ|ಜಲಜನಕ|ಹೀಲಿಯಂ
-ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ಸ್ವಾತಂತ್ರ್ಯ ದಿನ ಯಾವುದು?|ಆಗಸ್ಟ್ 15|ಜನವರಿ 26|ಅಕ್ಟೋಬರ್ 2|ನವೆಂಬರ್ 14
-ಕರ್ನಾಟಕ|ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವವನ್ನು ಯಾವಾಗ ಆಚರಿಸುತ್ತಾರೆ?|ನವೆಂಬರ್ 1|ಜನವರಿ 1|ಆಗಸ್ಟ್ 1|ಮೇ 1
-ಕರ್ನಾಟಕ|ಹಂಪಿ ಯಾವ ಸಾಮ್ರಾಜ್ಯದ ರಾಜಧಾನಿಯಾಗಿತ್ತು?|ವಿಜಯನಗರ|ಚಾಲುಕ್ಯ|ರಾಷ್ಟ್ರಕೂಟ|ಹೊಯ್ಸಳ
-ಕನ್ನಡ|'ಶ್ರೀ ರಾಮಾಯಣ ದರ್ಶನಂ' ಬರೆದವರು ಯಾರು?|ಕುವೆಂಪು|ದ.ರಾ. ಬೇಂದ್ರೆ|ಶಿವರಾಮ ಕಾರಂತ|ಮಾಸ್ತಿ ವೆಂಕಟೇಶ ಅಯ್ಯಂಗಾರ್
-ವಿಜ್ಞಾನ|ನೀರಿನ ರಾಸಾಯನಿಕ ಸೂತ್ರ ಯಾವುದು?|H₂O|CO₂|O₂|NaCl
-ಗಣಿತ|ತ್ರಿಭುಜದ ಮೂರು ಒಳಕೋನಗಳ ಮೊತ್ತ ಎಷ್ಟು?|180°|90°|270°|360°
-ವಿಜ್ಞಾನ|ಸೌರಮಂಡಲದ ಅತಿದೊಡ್ಡ ಗ್ರಹ ಯಾವುದು?|ಗುರು|ಶನಿ|ಭೂಮಿ|ಮಂಗಳ
-ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ಸಂವಿಧಾನ ಜಾರಿಗೆ ಬಂದ ವರ್ಷ ಯಾವುದು?|1950|1947|1949|1952
-ಕರ್ನಾಟಕ|ಜೋಗ ಜಲಪಾತ ಯಾವ ನದಿಯಿಂದ ಉಂಟಾಗಿದೆ?|ಶರಾವತಿ|ಕಾವೇರಿ|ತುಂಗಭದ್ರಾ|ಕೃಷ್ಣಾ
-ವಿಜ್ಞಾನ|ರಕ್ತಕ್ಕೆ ಕೆಂಪು ಬಣ್ಣ ನೀಡುವ ವಸ್ತು ಯಾವುದು?|ಹಿಮೋಗ್ಲೋಬಿನ್|ಕ್ಲೋರೋಫಿಲ್|ಇನ್ಸುಲಿನ್|ಕೆರಾಟಿನ್
-ಗಣಿತ|144 ರ ವರ್ಗಮೂಲ ಎಷ್ಟು?|12|14|16|24
-ಕನ್ನಡ|ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ಪಡೆದ ಮೊದಲ ಕನ್ನಡ ಸಾಹಿತಿ ಯಾರು?|ಕುವೆಂಪು|ಬೇಂದ್ರೆ|ಶಿವರಾಮ ಕಾರಂತ|ಗಿರೀಶ ಕಾರ್ನಾಡ
-ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ವಿಸ್ತೀರ್ಣದಲ್ಲಿ ಜಗತ್ತಿನ ಅತಿದೊಡ್ಡ ಸಾಗರ ಯಾವುದು?|ಪೆಸಿಫಿಕ್ ಸಾಗರ|ಅಟ್ಲಾಂಟಿಕ್ ಸಾಗರ|ಹಿಂದೂ ಮಹಾಸಾಗರ|ಆರ್ಕ್ಟಿಕ್ ಸಾಗರ
-ಕರ್ನಾಟಕ|ಗೋಳಗುಮ್ಮಟ ಯಾವ ನಗರದಲ್ಲಿದೆ?|ವಿಜಯಪುರ|ಕಲಬುರಗಿ|ಬೀದರ್|ಬೆಳಗಾವಿ
-ಕರ್ನಾಟಕ|ಬೇಲೂರಿನ ಚೆನ್ನಕೇಶವ ದೇವಾಲಯವನ್ನು ನಿರ್ಮಿಸಿದ ರಾಜವಂಶ ಯಾವುದು?|ಹೊಯ್ಸಳ|ಚಾಲುಕ್ಯ|ಕದಂಬ|ಗಂಗ
-ಕನ್ನಡ|'ಕವಿರಾಜಮಾರ್ಗ' ಯಾವ ರಾಜನ ಆಸ್ಥಾನ ಕಾಲದ ಕೃತಿ?|ಅಮೋಘವರ್ಷ ನೃಪತುಂಗ|ಇಮ್ಮಡಿ ಪುಲಕೇಶಿ|ವಿಷ್ಣುವರ್ಧನ|ಮಯೂರವರ್ಮ
-ಕರ್ನಾಟಕ|ಕದಂಬ ರಾಜವಂಶದ ಸ್ಥಾಪಕ ಯಾರು?|ಮಯೂರವರ್ಮ|ಕಾಕುಸ್ಥವರ್ಮ|ದುರ್ವಿನೀತ|ದಂತಿದುರ್ಗ
-ವಿಜ್ಞಾನ|ಜೀವಕೋಶದ 'ಶಕ್ತಿಕೇಂದ್ರ' ಎಂದು ಯಾವುದನ್ನು ಕರೆಯುತ್ತಾರೆ?|ಮೈಟೋಕಾಂಡ್ರಿಯಾ|ರೈಬೋಸೋಮ್|ನ್ಯೂಕ್ಲಿಯಸ್|ಗಾಲ್ಗಿ ಸಂಕೀರ್ಣ
-ವಿಜ್ಞಾನ|ಚಿನ್ನದ ರಾಸಾಯನಿಕ ಸಂಕೇತ ಯಾವುದು?|Au|Ag|Gd|Go
-ಗಣಿತ|ಇವುಗಳಲ್ಲಿ ಅವಿಭಾಜ್ಯ ಸಂಖ್ಯೆ ಯಾವುದು?|97|91|87|51
-ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ಮೊದಲ ಕೃತಕ ಉಪಗ್ರಹ ಯಾವುದು?|ಆರ್ಯಭಟ|ಭಾಸ್ಕರ|ರೋಹಿಣಿ|ಆ್ಯಪಲ್
-ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಸಂವಿಧಾನದ ಕರಡು ಸಮಿತಿಯ ಅಧ್ಯಕ್ಷರು ಯಾರು?|ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್|ಡಾ. ರಾಜೇಂದ್ರ ಪ್ರಸಾದ್|ಜವಾಹರಲಾಲ್ ನೆಹರು|ಬಿ.ಎನ್. ರಾವ್
-ಕನ್ನಡ|'ನಾಕುತಂತಿ' ಕವನ ಸಂಕಲನದ ಕವಿ ಯಾರು?|ದ.ರಾ. ಬೇಂದ್ರೆ|ಕುವೆಂಪು|ಗೋಪಾಲಕೃಷ್ಣ ಅಡಿಗ|ಜಿ.ಎಸ್. ಶಿವರುದ್ರಪ್ಪ
-ವಿಜ್ಞಾನ|ಬೆಳಕು ನಿರ್ವಾತದಲ್ಲಿ ಒಂದು ಸೆಕೆಂಡಿಗೆ ಸುಮಾರು ಎಷ್ಟು ದೂರ ಚಲಿಸುತ್ತದೆ?|3 ಲಕ್ಷ ಕಿ.ಮೀ|30 ಸಾವಿರ ಕಿ.ಮೀ|3 ಸಾವಿರ ಕಿ.ಮೀ|30 ಲಕ್ಷ ಕಿ.ಮೀ
-ಕರ್ನಾಟಕ|ಕರ್ನಾಟಕದ ಅತಿ ಎತ್ತರದ ಶಿಖರ ಯಾವುದು?|ಮುಳ್ಳಯ್ಯನಗಿರಿ|ಕುದುರೆಮುಖ|ಬ್ರಹ್ಮಗಿರಿ|ತಡಿಯಾಂಡಮೋಳ್
-ಗಣಿತ|2 ರ 10ನೇ ಘಾತ ಎಷ್ಟು?|1024|512|1000|2048`;
+const SAMPLES=`ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಒಂದು ವಾರದಲ್ಲಿ ಎಷ್ಟು ದಿನಗಳಿವೆ?|7|5|6|8|1
+ಕರ್ನಾಟಕ|ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?|ಬೆಂಗಳೂರು|ಮೈಸೂರು|ಹುಬ್ಬಳ್ಳಿ|ಮಂಗಳೂರು|1
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ರಾಷ್ಟ್ರೀಯ ಪಕ್ಷಿ ಯಾವುದು?|ನವಿಲು|ಗಿಳಿ|ಕೋಗಿಲೆ|ಪಾರಿವಾಳ|1
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ರಾಷ್ಟ್ರೀಯ ಪ್ರಾಣಿ ಯಾವುದು?|ಹುಲಿ|ಸಿಂಹ|ಆನೆ|ಕುದುರೆ|1
+ವಿಜ್ಞಾನ|ಸಸ್ಯಗಳು ಆಹಾರ ತಯಾರಿಸುವ ಕ್ರಿಯೆ ಯಾವುದು?|ದ್ಯುತಿಸಂಶ್ಲೇಷಣೆ|ಉಸಿರಾಟ|ಜೀರ್ಣಕ್ರಿಯೆ|ಬಾಷ್ಪೀಭವನ|1
+ಗಣಿತ|8 × 7 = ?|56|48|54|64|1
+ವಿಜ್ಞಾನ|ಸೂರ್ಯ ಯಾವ ದಿಕ್ಕಿನಲ್ಲಿ ಉದಯಿಸುತ್ತಾನೆ?|ಪೂರ್ವ|ಪಶ್ಚಿಮ|ಉತ್ತರ|ದಕ್ಷಿಣ|1
+ಕನ್ನಡ|ಇವುಗಳಲ್ಲಿ ಕನ್ನಡ ವರ್ಣಮಾಲೆಯ ಮೊದಲ ಅಕ್ಷರ ಯಾವುದು?|ಅ|ಕ|ಆ|ಇ|1
+ಗಣಿತ|ಒಂದು ಡಜನ್ ಎಂದರೆ ಎಷ್ಟು?|12|10|20|24|1
+ವಿಜ್ಞಾನ|ನಾವು ಉಸಿರಾಡುವಾಗ ದೇಹ ಮುಖ್ಯವಾಗಿ ಬಳಸುವ ಅನಿಲ ಯಾವುದು?|ಆಮ್ಲಜನಕ|ಸಾರಜನಕ|ಜಲಜನಕ|ಹೀಲಿಯಂ|1
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ಸ್ವಾತಂತ್ರ್ಯ ದಿನ ಯಾವುದು?|ಆಗಸ್ಟ್ 15|ಜನವರಿ 26|ಅಕ್ಟೋಬರ್ 2|ನವೆಂಬರ್ 14|1
+ಕರ್ನಾಟಕ|ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವವನ್ನು ಯಾವಾಗ ಆಚರಿಸುತ್ತಾರೆ?|ನವೆಂಬರ್ 1|ಜನವರಿ 1|ಆಗಸ್ಟ್ 1|ಮೇ 1|1
+ಕರ್ನಾಟಕ|ಹಂಪಿ ಯಾವ ಸಾಮ್ರಾಜ್ಯದ ರಾಜಧಾನಿಯಾಗಿತ್ತು?|ವಿಜಯನಗರ|ಚಾಲುಕ್ಯ|ರಾಷ್ಟ್ರಕೂಟ|ಹೊಯ್ಸಳ|2
+ಕನ್ನಡ|'ಶ್ರೀ ರಾಮಾಯಣ ದರ್ಶನಂ' ಬರೆದವರು ಯಾರು?|ಕುವೆಂಪು|ದ.ರಾ. ಬೇಂದ್ರೆ|ಶಿವರಾಮ ಕಾರಂತ|ಮಾಸ್ತಿ ವೆಂಕಟೇಶ ಅಯ್ಯಂಗಾರ್|2
+ವಿಜ್ಞಾನ|ನೀರಿನ ರಾಸಾಯನಿಕ ಸೂತ್ರ ಯಾವುದು?|H₂O|CO₂|O₂|NaCl|2
+ಗಣಿತ|ತ್ರಿಭುಜದ ಮೂರು ಒಳಕೋನಗಳ ಮೊತ್ತ ಎಷ್ಟು?|180°|90°|270°|360°|2
+ವಿಜ್ಞಾನ|ಸೌರಮಂಡಲದ ಅತಿದೊಡ್ಡ ಗ್ರಹ ಯಾವುದು?|ಗುರು|ಶನಿ|ಭೂಮಿ|ಮಂಗಳ|2
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ಸಂವಿಧಾನ ಜಾರಿಗೆ ಬಂದ ವರ್ಷ ಯಾವುದು?|1950|1947|1949|1952|2
+ಕರ್ನಾಟಕ|ಜೋಗ ಜಲಪಾತ ಯಾವ ನದಿಯಿಂದ ಉಂಟಾಗಿದೆ?|ಶರಾವತಿ|ಕಾವೇರಿ|ತುಂಗಭದ್ರಾ|ಕೃಷ್ಣಾ|2
+ವಿಜ್ಞಾನ|ರಕ್ತಕ್ಕೆ ಕೆಂಪು ಬಣ್ಣ ನೀಡುವ ವಸ್ತು ಯಾವುದು?|ಹಿಮೋಗ್ಲೋಬಿನ್|ಕ್ಲೋರೋಫಿಲ್|ಇನ್ಸುಲಿನ್|ಕೆರಾಟಿನ್|2
+ಗಣಿತ|144 ರ ವರ್ಗಮೂಲ ಎಷ್ಟು?|12|14|16|24|2
+ಕನ್ನಡ|ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ಪಡೆದ ಮೊದಲ ಕನ್ನಡ ಸಾಹಿತಿ ಯಾರು?|ಕುವೆಂಪು|ಬೇಂದ್ರೆ|ಶಿವರಾಮ ಕಾರಂತ|ಗಿರೀಶ ಕಾರ್ನಾಡ|2
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ವಿಸ್ತೀರ್ಣದಲ್ಲಿ ಜಗತ್ತಿನ ಅತಿದೊಡ್ಡ ಸಾಗರ ಯಾವುದು?|ಪೆಸಿಫಿಕ್ ಸಾಗರ|ಅಟ್ಲಾಂಟಿಕ್ ಸಾಗರ|ಹಿಂದೂ ಮಹಾಸಾಗರ|ಆರ್ಕ್ಟಿಕ್ ಸಾಗರ|2
+ಕರ್ನಾಟಕ|ಗೋಳಗುಮ್ಮಟ ಯಾವ ನಗರದಲ್ಲಿದೆ?|ವಿಜಯಪುರ|ಕಲಬುರಗಿ|ಬೀದರ್|ಬೆಳಗಾವಿ|2
+ಕರ್ನಾಟಕ|ಬೇಲೂರಿನ ಚೆನ್ನಕೇಶವ ದೇವಾಲಯವನ್ನು ನಿರ್ಮಿಸಿದ ರಾಜವಂಶ ಯಾವುದು?|ಹೊಯ್ಸಳ|ಚಾಲುಕ್ಯ|ಕದಂಬ|ಗಂಗ|3
+ಕನ್ನಡ|'ಕವಿರಾಜಮಾರ್ಗ' ಯಾವ ರಾಜನ ಆಸ್ಥಾನ ಕಾಲದ ಕೃತಿ?|ಅಮೋಘವರ್ಷ ನೃಪತುಂಗ|ಇಮ್ಮಡಿ ಪುಲಕೇಶಿ|ವಿಷ್ಣುವರ್ಧನ|ಮಯೂರವರ್ಮ|3
+ಕರ್ನಾಟಕ|ಕದಂಬ ರಾಜವಂಶದ ಸ್ಥಾಪಕ ಯಾರು?|ಮಯೂರವರ್ಮ|ಕಾಕುಸ್ಥವರ್ಮ|ದುರ್ವಿನೀತ|ದಂತಿದುರ್ಗ|3
+ವಿಜ್ಞಾನ|ಜೀವಕೋಶದ 'ಶಕ್ತಿಕೇಂದ್ರ' ಎಂದು ಯಾವುದನ್ನು ಕರೆಯುತ್ತಾರೆ?|ಮೈಟೋಕಾಂಡ್ರಿಯಾ|ರೈಬೋಸೋಮ್|ನ್ಯೂಕ್ಲಿಯಸ್|ಗಾಲ್ಗಿ ಸಂಕೀರ್ಣ|3
+ವಿಜ್ಞಾನ|ಚಿನ್ನದ ರಾಸಾಯನಿಕ ಸಂಕೇತ ಯಾವುದು?|Au|Ag|Gd|Go|3
+ಗಣಿತ|ಇವುಗಳಲ್ಲಿ ಅವಿಭಾಜ್ಯ ಸಂಖ್ಯೆ ಯಾವುದು?|97|91|87|51|3
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಭಾರತದ ಮೊದಲ ಕೃತಕ ಉಪಗ್ರಹ ಯಾವುದು?|ಆರ್ಯಭಟ|ಭಾಸ್ಕರ|ರೋಹಿಣಿ|ಆ್ಯಪಲ್|3
+ಸಾಮಾನ್ಯ ಜ್ಞಾನ|ಸಂವಿಧಾನದ ಕರಡು ಸಮಿತಿಯ ಅಧ್ಯಕ್ಷರು ಯಾರು?|ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್|ಡಾ. ರಾಜೇಂದ್ರ ಪ್ರಸಾದ್|ಜವಾಹರಲಾಲ್ ನೆಹರು|ಬಿ.ಎನ್. ರಾವ್|3
+ಕನ್ನಡ|'ನಾಕುತಂತಿ' ಕವನ ಸಂಕಲನದ ಕವಿ ಯಾರು?|ದ.ರಾ. ಬೇಂದ್ರೆ|ಕುವೆಂಪು|ಗೋಪಾಲಕೃಷ್ಣ ಅಡಿಗ|ಜಿ.ಎಸ್. ಶಿವರುದ್ರಪ್ಪ|3
+ವಿಜ್ಞಾನ|ಬೆಳಕು ನಿರ್ವಾತದಲ್ಲಿ ಒಂದು ಸೆಕೆಂಡಿಗೆ ಸುಮಾರು ಎಷ್ಟು ದೂರ ಚಲಿಸುತ್ತದೆ?|3 ಲಕ್ಷ ಕಿ.ಮೀ|30 ಸಾವಿರ ಕಿ.ಮೀ|3 ಸಾವಿರ ಕಿ.ಮೀ|30 ಲಕ್ಷ ಕಿ.ಮೀ|3
+ಕರ್ನಾಟಕ|ಕರ್ನಾಟಕದ ಅತಿ ಎತ್ತರದ ಶಿಖರ ಯಾವುದು?|ಮುಳ್ಳಯ್ಯನಗಿರಿ|ಕುದುರೆಮುಖ|ಬ್ರಹ್ಮಗಿರಿ|ತಡಿಯಾಂಡಮೋಳ್|3
+ಗಣಿತ|2 ರ 10ನೇ ಘಾತ ಎಷ್ಟು?|1024|512|1000|2048|3`;
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const LV=n=>[1,2,3].includes(+n)?+n:2;
+const LNAME={1:"ಸುಲಭ",2:"ಮಧ್ಯಮ",3:"ಕಠಿಣ"};
+/* line: topic | question | right | wrong 1 | wrong 2 | wrong 3 | difficulty 1-3 (optional; medium if left out) */
 function parse(text){
-  const good=[],bad=[];
+  const good=[],bad=[],isL=x=>["1","2","3"].includes(x);
   text.split(/\r?\n/).forEach((line,i)=>{
     if(!line.trim())return;
     const p=line.split(line.includes("\t")?"\t":"|").map(s=>s.trim());
-    if(p.length===7&&["1","2","3"].includes(p[1]))p.splice(1,1); /* old format with level */
+    let level=2;
+    if(p.length===7){
+      if(isL(p[1])&&!isL(p[6])){level=+p[1];p.splice(1,1)} /* older format with the level second */
+      else if(isL(p[6]))level=+p.pop();
+    }
     if(p.length!==6||p.some(s=>!s)||new Set(p.slice(2)).size!==4){bad.push(i+1);return}
-    good.push({id:uid(),topic:p[0],q:p[1],o:p.slice(2)});
+    good.push({id:uid(),topic:p[0],level,q:p[1],o:p.slice(2)});
   });
   return{good,bad};
 }
+const SAMPLE_LEVEL=Object.fromEntries(parse(SAMPLES).good.map(q=>[q.q,q.level]));
 
 const LIVES=[["fifty","50 : 50"],["aud","👥 ಪ್ರೇಕ್ಷಕರ ಮತ"],["call","📞 ಸ್ನೇಹಿತರಿಗೆ ಕರೆ"]];
 const SOUNDS=[["intro","ಆರಂಭದ ಸಂಗೀತ"],["suspense","ಪ್ರಶ್ನೆ ನಡೆಯುವಾಗಿನ BGM"],["tick","ಕೊನೆಯ 10 ಸೆಕೆಂಡ್"],["lock","ಉತ್ತರ ಲಾಕ್"],["heart","ಹೃದಯ ಬಡಿತ"],["correct","ಸರಿ ಉತ್ತರ"],["wrong","ತಪ್ಪು ಉತ್ತರ"],["life","ಲೈಫ್‌ಲೈನ್"],["call","ಕರೆ ನಡೆಯುವಾಗ"],["win","ಗೆಲುವು"]];
@@ -2664,7 +2672,7 @@ const defaults=()=>({title:"ಶತಾಧಿಪತಿ",tag:"ಜ್ಞಾನವೇ
 /* bring data saved by the earlier version up to date */
 function upgrade(o){
   const d=Object.assign(defaults(),o);
-  d.questions=d.questions.map(q=>({id:q.id,topic:q.topic,q:q.q,o:q.o}));
+  d.questions=d.questions.map(q=>({id:q.id,topic:q.topic,level:q.level?LV(q.level):(SAMPLE_LEVEL[q.q]||2),q:q.q,o:q.o}));
   d.topics=[...new Set([...(o.topics||[]),...d.questions.map(q=>q.topic),...(o.topics?[]:SAMPLE_TOPICS)])];
   d.lives={fifty:d.lives.fifty!==false,aud:d.lives.aud!==false,call:d.lives.call!==false};
   return d;
@@ -2831,10 +2839,15 @@ const later=(fn,ms)=>{const g=G;pending.push(setTimeout(()=>{if(G===g&&g)fn()},m
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const tier=i=>i<5?1:i<10?2:3;
 function pick(){
-  let c=G.pool.filter(q=>!G.asked.has(q.id));if(!c.length)return null;
-  const fresh=c.filter(q=>!S.used.includes(q.id));
-  if(fresh.length)c=fresh;else S.used=S.used.filter(id=>!c.some(q=>q.id===id));
-  const q=c[Math.random()*c.length|0];G.asked.add(q.id);S.used.push(q.id);save();return q;
+  const free=G.pool.filter(q=>!G.asked.has(q.id));if(!free.length)return null;
+  const w=tier(G.i),order=[1,2,3].sort((a,b)=>Math.abs(a-w)-Math.abs(b-w)||a-b); /* the right level first, else the nearest one */
+  for(const l of order){
+    let c=free.filter(q=>LV(q.level)===l);if(!c.length)continue;
+    const fresh=c.filter(q=>!S.used.includes(q.id));
+    if(fresh.length)c=fresh;else S.used=S.used.filter(id=>!c.some(q=>q.id===id));
+    const q=c[Math.random()*c.length|0];G.asked.add(q.id);S.used.push(q.id);save();return q;
+  }
+  return null;
 }
 function start(){
   const t=$("topic").value,pool=S.questions.filter(q=>!t||q.topic===t);
@@ -3013,13 +3026,15 @@ function drawSounds(){
       button("ಮೂಲ ಶಬ್ದ",()=>{hush();delete S.sounds[k];save();drawSounds()},"small")))));
 }
 /* question form, used both for a new question and inside the edit box */
+let lastLevel=1;
 function qForm(q){
   const topic=el("select",{},...topics().map(t=>el("option",{value:t,textContent:t})));if(q.topic)topic.value=q.topic;
+  const level=el("select",{},...[1,2,3].map(v=>el("option",{value:v,textContent:LNAME[v]})));level.value=q.level||lastLevel;
   const text=el("textarea",{value:q.q||""});
   const ans=[0,1,2,3].map(i=>el("input",{type:"text",value:q.o?q.o[i]:""}));
-  const nodes=[el("label",{},"ವಿಷಯ",topic),el("label",{},"ಪ್ರಶ್ನೆ",text),el("div",{className:"grid"},...ans.map((a,i)=>el("label",{},["✅ ಸರಿ ಉತ್ತರ","ತಪ್ಪು 1","ತಪ್ಪು 2","ತಪ್ಪು 3"][i],a)))];
+  const nodes=[el("div",{className:"grid"},el("label",{},"ವಿಷಯ",topic),el("label",{},"ಕಠಿಣತೆ",level)),el("label",{},"ಪ್ರಶ್ನೆ",text),el("div",{className:"grid"},...ans.map((a,i)=>el("label",{},["✅ ಸರಿ ಉತ್ತರ","ತಪ್ಪು 1","ತಪ್ಪು 2","ತಪ್ಪು 3"][i],a)))];
   const read=()=>{
-    const r={id:q.id||uid(),topic:topic.value,q:text.value.trim(),o:ans.map(a=>a.value.trim())};
+    const r={id:q.id||uid(),topic:topic.value,level:+level.value,q:text.value.trim(),o:ans.map(a=>a.value.trim())};
     if(!r.topic)return toast("ಮೊದಲು ಒಂದು ವಿಷಯ ಸೇರಿಸಿ");
     if(!r.q||r.o.some(o=>!o))return toast("ಎಲ್ಲ ಖಾನೆಗಳನ್ನೂ ತುಂಬಿ");
     if(new Set(r.o).size!==4)return toast("ನಾಲ್ಕು ಉತ್ತರಗಳೂ ಬೇರೆ ಬೇರೆ ಇರಬೇಕು");
@@ -3059,16 +3074,19 @@ function drawList(){
     el("b",{textContent:`${t} (${S.questions.filter(q=>q.topic===t).length})`}),
     button("✏",()=>renameTopic(t),"small"),button("🗑",()=>removeTopic(t),"small red"))));
   const list=shown();
-  $("count").textContent=`${list.length} ಪ್ರಶ್ನೆಗಳು`;
+  const cnt=(a,l)=>a.filter(q=>LV(q.level)===l).length;
+  const need=l=>S.points.filter((_,i)=>tier(i)===l).length,low=[1,2,3].filter(l=>cnt(S.questions,l)<need(l));
+  $("count").textContent=`${list.length} ಪ್ರಶ್ನೆಗಳು (ಸುಲಭ ${cnt(list,1)}, ಮಧ್ಯಮ ${cnt(list,2)}, ಕಠಿಣ ${cnt(list,3)})`
+    +(low.length?`  ⚠ ${low.map(l=>LNAME[l]).join(", ")} ಪ್ರಶ್ನೆಗಳು ಸಾಲದು (ಪ್ರತಿ ಹಂತಕ್ಕೆ ಕನಿಷ್ಠ ${need(low[0])} ಬೇಕು)`:"");
   $("list").replaceChildren(...list.map(q=>el("div",{className:"item"},
-    el("div",{},el("div",{textContent:q.q}),el("div",{className:"muted",textContent:`${q.topic} • ಉತ್ತರ: ${q.o[0]}`})),
+    el("div",{},el("div",{textContent:q.q}),el("div",{className:"muted",textContent:`${q.topic} • ${LNAME[LV(q.level)]} • ಉತ್ತರ: ${q.o[0]}`})),
     el("div",{className:"row"},
       button("ತಿದ್ದು",()=>editQ(q),"small"),
       button("ಅಳಿಸು",()=>{if(!confirm("ಈ ಪ್ರಶ್ನೆ ಅಳಿಸಲೇ?"))return;S.questions=S.questions.filter(x=>x.id!==q.id);save();drawList()},"small red")))));
 }
 $("addTopic").onclick=()=>{const n=$("newTopic").value;if(addTopicName(n)){$("newTopic").value="";drawNewForm(n.trim());drawList();toast("ವಿಷಯ ಸೇರಿತು ✔")}};
 $("newTopic").onkeydown=e=>{if(e.key==="Enter")$("addTopic").click()};
-$("saveQ").onclick=()=>{const r=newForm.read();if(!r)return;S.questions.push(r);save();drawNewForm(r.topic);drawList();toast("ಉಳಿಯಿತು ✔")};
+$("saveQ").onclick=()=>{const r=newForm.read();if(!r)return;lastLevel=r.level;S.questions.push(r);save();drawNewForm(r.topic);drawList();toast("ಉಳಿಯಿತು ✔")};
 $("addBulk").onclick=()=>{
   const{good,bad}=parse($("bulk").value);S.questions.push(...good);S.topics=[...new Set([...S.topics,...good.map(q=>q.topic)])];if(good.length)save();
   $("bulk").value=$("bulk").value.split(/\r?\n/).filter((_,i)=>bad.includes(i+1)).join("\n");drawNewForm(newForm.topic.value);drawList();
@@ -3105,7 +3123,7 @@ function clean(p){
   d.aud=p.aud==="real"?"real":"auto";d.fifty=p.fifty==="random"?"random":"ask";d.sound=p.sound!==false;
   if(Number.isFinite(p.vol))d.vol=Math.min(100,Math.max(0,p.vol));if(Number.isFinite(p.wait))d.wait=Math.min(15,Math.max(2,p.wait));
   SOUNDS.forEach(([k])=>{const v=p.sounds&&p.sounds[k];if(str(v,"").startsWith("data:"))d.sounds[k]=v});
-  d.questions=p.questions.filter(q=>q&&typeof q.q==="string"&&typeof q.topic==="string"&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(o=>typeof o==="string")).map(q=>({id:str(q.id,uid()),topic:q.topic,q:q.q,o:q.o}));
+  d.questions=p.questions.filter(q=>q&&typeof q.q==="string"&&typeof q.topic==="string"&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(o=>typeof o==="string")).map(q=>({id:str(q.id,uid()),topic:q.topic,level:LV(q.level),q:q.q,o:q.o}));
   d.topics=[...new Set([...(Array.isArray(p.topics)?p.topics.filter(t=>typeof t==="string"&&t):[]),...d.questions.map(q=>q.topic)])];
   return d;
 }
