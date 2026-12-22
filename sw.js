@@ -1,5 +1,5 @@
 /* Always try the network first, so a newly uploaded version shows up at once; the saved copy is for no-internet use. */
-const CACHE="shatadhipati-v1",FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const CACHE="shatadhipati-v2",FILES=["./","index.html","manifest.webmanifest"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{
