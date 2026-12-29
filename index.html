@@ -267,7 +267,12 @@ body.sideopen #stage{padding-bottom:44vh}
     <div id="newForm" style="display:flex;flex-direction:column;gap:10px"></div>
     <div><button class="btn gold small" id="saveQ">ಪ್ರಶ್ನೆ ಉಳಿಸಿ</button></div>
     <hr>
-    <label>Excel / Sheet ನಿಂದ ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ
+    <b>📥 Excel file ನಿಂದ ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ</b>
+    <p class="muted">1) ಮಾದರಿ Excel ಇಳಿಸಿಕೊಳ್ಳಿ. 2) “ಪ್ರಶ್ನೆಗಳು” ಹಾಳೆಯಲ್ಲಿ ತುಂಬಿ save ಮಾಡಿ (ತುಂಬಿದ ಉದಾಹರಣೆ “ಮಾದರಿ” ಹಾಳೆಯಲ್ಲಿದೆ). 3) ಆ file ಅನ್ನು ಇಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಿ. ಸೇರಿಸುವ ಮೊದಲು ಪರಿಶೀಲನೆ ತೋರಿಸುತ್ತದೆ.</p>
+    <div><button class="btn small gold" id="xlTemplate">⬇ ಮಾದರಿ Excel ಇಳಿಸಿ</button></div>
+    <label>ತುಂಬಿದ file ಆಯ್ಕೆ ಮಾಡಿ (.xlsx ಅಥವಾ .csv)<input type="file" id="xlFile" accept=".xlsx,.csv,.tsv,.txt"></label>
+    <hr>
+    <label>ಅಥವಾ copy – paste ಮಾಡಿ ಸೇರಿಸಿ
       <span class="muted">ಕಾಲಮ್ ಕ್ರಮ: ವಿಷಯ, ಪ್ರಶ್ನೆ, ಸರಿ ಉತ್ತರ, ತಪ್ಪು 1, ತಪ್ಪು 2, ತಪ್ಪು 3, ಕಠಿಣತೆ (1 ಸುಲಭ, 2 ಮಧ್ಯಮ, 3 ಕಠಿಣ; ಬರೆಯದಿದ್ದರೆ ಮಧ್ಯಮ). Copy ಮಾಡಿ ಇಲ್ಲಿ paste ಮಾಡಿ (ಅಥವಾ | ಹಾಕಿ ಬರೆಯಿರಿ). ಹೊಸ ವಿಷಯ ತಾನಾಗಿಯೇ ಸೇರುತ್ತದೆ.</span>
       <textarea id="bulk"></textarea></label>
     <div><button class="btn small" id="addBulk">ಒಟ್ಟಿಗೆ ಸೇರಿಸಿ</button></div>
@@ -3108,6 +3113,194 @@ $("addBulk").onclick=()=>{
   const{good,bad}=parse($("bulk").value);S.questions.push(...good);S.topics=[...new Set([...S.topics,...good.map(q=>q.topic)])];if(good.length)save();
   $("bulk").value=$("bulk").value.split(/\r?\n/).filter((_,i)=>bad.includes(i+1)).join("\n");drawNewForm(newForm.topic.value);drawList();
   toast(`${good.length} ಸೇರಿದವು`+(bad.length?`, ${bad.length} ಸಾಲು ಸರಿಯಿಲ್ಲ (ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಉಳಿದಿವೆ)`:""));
+};
+/* ---------- Excel import: reads and writes .xlsx in the browser, no internet or library needed ---------- */
+const XL_HEAD=["ವಿಷಯ","ಪ್ರಶ್ನೆ","ಸರಿ ಉತ್ತರ","ತಪ್ಪು 1","ತಪ್ಪು 2","ತಪ್ಪು 3","ಕಠಿಣತೆ (1/2/3)"];
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=b=>{let c=-1;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(c^-1)>>>0};
+/* plain (uncompressed) zip */
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0;
+  const rec=(n,fill)=>{const b=new Uint8Array(n),v=new DataView(b.buffer);fill((p,x)=>v.setUint16(p,x,true),(p,x)=>v.setUint32(p,x,true));return b};
+  for(const[name,text]of files){
+    const nm=enc.encode(name),data=enc.encode(text),crc=crc32(data);
+    const head=rec(30,(s,l)=>{l(0,0x04034b50);s(4,20);s(12,33);l(14,crc);l(18,data.length);l(22,data.length);s(26,nm.length)});
+    const at=off;
+    dir.push(rec(46,(s,l)=>{l(0,0x02014b50);s(4,20);s(6,20);s(14,33);l(16,crc);l(20,data.length);l(24,data.length);s(28,nm.length);l(42,at)}),nm);
+    parts.push(head,nm,data);off+=30+nm.length+data.length;
+  }
+  const size=dir.reduce((n,b)=>n+b.length,0);
+  return new Blob([...parts,...dir,rec(22,(s,l)=>{l(0,0x06054b50);s(8,files.length);s(10,files.length);l(12,size);l(16,off)})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+async function unzip(buf){
+  const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder();
+  let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("zip");
+  const files={};let p=v.getUint32(e+16,true);
+  for(let i=v.getUint16(e+10,true);i>0;i--){
+    const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),n=v.getUint16(p+28,true),local=v.getUint32(p+42,true);
+    const name=dec.decode(u.subarray(p+46,p+46+n));
+    const start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true),data=u.subarray(start,start+size);
+    files[name]=async()=>{
+      if(method===0)return dec.decode(data);
+      if(typeof DecompressionStream==="undefined")throw new Error("old");
+      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    };
+    p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  return files;
+}
+/* rows of the first visible sheet, as text */
+async function readXlsx(buf){
+  const files=await unzip(buf);
+  const xml=async n=>files[n]?new DOMParser().parseFromString(await files[n](),"application/xml"):null;
+  const tags=(node,t)=>[...node.getElementsByTagNameNS("*",t)];
+  const textOf=node=>tags(node,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join("");
+  const wb=await xml("xl/workbook.xml"),rels=await xml("xl/_rels/workbook.xml.rels");
+  if(!wb||!rels)throw new Error("xlsx");
+  const sheets=tags(wb,"sheet"),first=sheets.find(s=>!/hidden/i.test(s.getAttribute("state")||""))||sheets[0];
+  const rid=[...first.attributes].find(a=>a.localName==="id").value;
+  let path=tags(rels,"Relationship").find(r=>r.getAttribute("Id")===rid).getAttribute("Target");
+  path=path.startsWith("/")?path.slice(1):"xl/"+path;
+  const ss=await xml("xl/sharedStrings.xml"),shared=ss?tags(ss,"si").map(textOf):[];
+  /* number formats, so that a percentage or a date is not read as a bare number */
+  const st=await xml("xl/styles.xml");let fmt=[];
+  if(st){
+    const custom=Object.fromEntries(tags(st,"numFmt").map(f=>[f.getAttribute("numFmtId"),f.getAttribute("formatCode")]));
+    const xfs=tags(st,"cellXfs")[0];
+    if(xfs)fmt=tags(xfs,"xf").map(x=>{const id=+x.getAttribute("numFmtId"),code=(custom[id]||"").replace(/"[^"]*"|\[[^\]]*\]|\\./g,"");
+      return id===9||id===10||code.includes("%")?"pct":(id>=14&&id<=22)||(id>=45&&id<=47)||/[ymdhs]/i.test(code)?"date":""});
+  }
+  const rows=[];
+  tags(await xml(path),"row").forEach((row,i)=>{
+    const r={n:+row.getAttribute("r")||i+1,c:[],date:false};let col=0;
+    tags(row,"c").forEach(c=>{
+      const ref=c.getAttribute("r");
+      if(ref)col=[...ref.match(/^[A-Z]+/)[0]].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+      const type=c.getAttribute("t"),v=tags(c,"v")[0]?.textContent??"";
+      let x=v;
+      if(type==="s")x=shared[+v]??"";
+      else if(type==="inlineStr")x=textOf(c);
+      else if(type==="b")x=v==="1"?"TRUE":"FALSE";
+      else if((!type||type==="n")&&v!==""){
+        const kind=fmt[+c.getAttribute("s")||0],num=+(+v).toPrecision(15);
+        if(kind==="date"&&col<6)r.date=true;
+        x=kind==="pct"?+(num*100).toPrecision(15)+"%":String(num);
+      }else if(type==="e")x="";
+      r.c[col++]=x;
+    });
+    rows.push(r);
+  });
+  return rows;
+}
+/* CSV / tab separated text, with quoted cells */
+function readCsv(text){
+  const head=text.split(/\r?\n/)[0],sep=head.includes("\t")?"\t":head.includes(",")?",":head.includes(";")?";":",";
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){if(ch!=='"')cell+=ch;else if(text[i+1]==='"'){cell+='"';i++}else q=false}
+    else if(ch==='"'&&!cell)q=true;
+    else if(ch===sep){row.push(cell);cell=""}
+    else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+    else if(ch!=="\r")cell+=ch;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows.map((c,i)=>({n:i+1,c}));
+}
+/* check every row; nothing is added until the user confirms */
+function checkRows(rows){
+  const good=[],bad=[];let dup=0;
+  const norm=s=>s.normalize("NFC").replace(/\s+/g," ").trim().toLowerCase();
+  const have=new Set(S.questions.map(q=>norm(q.topic)+"|"+norm(q.q)+"|"+norm(q.o[0])));
+  const LEVELS={"":2,"1":1,"2":2,"3":3,"೧":1,"೨":2,"೩":3,"ಸುಲಭ":1,"ಮಧ್ಯಮ":2,"ಕಠಿಣ":3};
+  for(const r of rows){
+    const c=Array.from({length:7},(_,i)=>String(r.c[i]??"").normalize("NFC").trim());
+    if(c.every(x=>!x))continue;
+    if(c[0]==="ವಿಷಯ"&&c[1]==="ಪ್ರಶ್ನೆ")continue;
+    const missing=XL_HEAD.slice(0,6).filter((_,i)=>!c[i]);
+    let why="";
+    if(missing.length)why=missing.join(", ")+" ಖಾಲಿ ಇದೆ";
+    else if(r.date)why="ಒಂದು ಖಾನೆ ದಿನಾಂಕ/ಸಮಯವಾಗಿ ಬದಲಾಗಿದೆ. ಆ ಖಾನೆಯನ್ನು Text ಮಾಡಿ ಮತ್ತೆ ಬರೆಯಿರಿ";
+    else if(new Set(c.slice(2,6).map(norm)).size!==4)why="ನಾಲ್ಕು ಉತ್ತರಗಳೂ ಬೇರೆ ಬೇರೆ ಇರಬೇಕು";
+    else if(!Object.hasOwn(LEVELS,c[6]))why="ಕಠಿಣತೆ 1, 2 ಅಥವಾ 3 ಇರಬೇಕು";
+    if(why){bad.push({n:r.n,why});continue}
+    /* use the existing spelling of a topic if it differs only in spaces or capitals */
+    const topic=[...S.topics,...good.map(q=>q.topic)].find(t=>norm(t)===norm(c[0]))||c[0];
+    const key=norm(topic)+"|"+norm(c[1])+"|"+norm(c[2]);
+    if(have.has(key)){dup++;continue}
+    have.add(key);
+    good.push({id:uid(),topic,level:LEVELS[c[6]],q:c[1],o:c.slice(2,6)});
+  }
+  return{good,bad,dup};
+}
+function reviewImport({good,bad,dup}){
+  const n=l=>good.filter(q=>q.level===l).length;
+  const box=el("div",{style:"display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;max-height:50vh;overflow:auto"},
+    el("b",{textContent:`✅ ಸೇರಿಸಬಹುದಾದ ಪ್ರಶ್ನೆಗಳು: ${good.length} (ಸುಲಭ ${n(1)}, ಮಧ್ಯಮ ${n(2)}, ಕಠಿಣ ${n(3)})`}));
+  if(good.length)box.append(el("div",{className:"muted",textContent:[...new Set(good.map(q=>q.topic))].map(t=>`${t}: ${good.filter(q=>q.topic===t).length}`).join(" • ")}));
+  if(dup)box.append(el("div",{textContent:`↩ ಈಗಾಗಲೇ ಇರುವ / ಪುನರಾವರ್ತನೆಯಾದ ${dup} ಪ್ರಶ್ನೆಗಳನ್ನು ಬಿಡಲಾಗಿದೆ`}));
+  if(bad.length)box.append(el("b",{textContent:`⚠ ಸರಿಪಡಿಸಬೇಕಾದ ಸಾಲುಗಳು: ${bad.length}`}),
+    ...bad.slice(0,100).map(b=>el("div",{className:"muted",textContent:`ಸಾಲು ${b.n}: ${b.why}`})));
+  if(bad.length>100)box.append(el("div",{className:"muted",textContent:`…ಇನ್ನೂ ${bad.length-100} ಸಾಲುಗಳು`}));
+  const row=el("div",{className:"row"});
+  if(good.length)row.append(button(`${good.length} ಪ್ರಶ್ನೆ ಸೇರಿಸಿ`,()=>{
+    S.questions.push(...good);S.topics=[...new Set([...S.topics,...good.map(q=>q.topic)])];save();closeModal();drawNewForm(newForm.topic.value);drawList();toast(good.length+" ಪ್ರಶ್ನೆಗಳು ಸೇರಿದವು ✔")},"gold"));
+  row.append(button(good.length?"ರದ್ದು":"ಮುಚ್ಚಿ",closeModal));
+  modal(el("h2",{textContent:"Excel ಪರಿಶೀಲನೆ"}),box,row);
+}
+$("xlFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    if(f.size>10*1024*1024)return toast("10 MB ಗಿಂತ ಚಿಕ್ಕ file ಹಾಕಿ");
+    const buf=await readFile(f,"ArrayBuffer"),b=new Uint8Array(buf);
+    let rows;
+    if(b[0]===0x50&&b[1]===0x4B)rows=await readXlsx(buf);
+    else if(b[0]===0xD0&&b[1]===0xCF)return toast("ಹಳೆಯ .xls ಅಥವಾ password ಇರುವ file ಆಗದು. “Excel Workbook (.xlsx)” ಎಂದು save ಮಾಡಿ");
+    else{
+      const text=new TextDecoder(b[0]===0xFF&&b[1]===0xFE?"utf-16le":"utf-8").decode(b).replace(/^\uFEFF/,"");
+      if(text.includes("\uFFFD")||text.includes("???"))return toast("ಕನ್ನಡ ಅಕ್ಷರಗಳು ಕೆಟ್ಟಿವೆ. .xlsx ಅಥವಾ “CSV UTF-8” ಎಂದು save ಮಾಡಿ");
+      rows=readCsv(text);
+    }
+    const r=checkRows(rows);
+    if(!r.good.length&&!r.bad.length&&!r.dup)return toast("ಮೊದಲ ಹಾಳೆಯಲ್ಲಿ ಪ್ರಶ್ನೆಗಳು ಇಲ್ಲ");
+    reviewImport(r);
+  }catch(err){toast(err.message==="old"?"ಈ browser ಹಳೆಯದು. Chrome update ಮಾಡಿ, ಅಥವಾ CSV UTF-8 ಹಾಕಿ":"ಈ file ತೆರೆಯಲು ಆಗಲಿಲ್ಲ. .xlsx file ಹಾಕಿ")}
+  finally{e.target.value=""}
+};
+function xlTemplate(){
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M="http://schemas.openxmlformats.org/spreadsheetml/2006/main",R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",P="http://schemas.openxmlformats.org/package/2006/relationships",CT="application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  const col=i=>String.fromCharCode(65+i);
+  const sheet=(rows,widths,extra="")=>`${X}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" style="1" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r,y)=>`<row r="${y+1}">${r.map((v,x)=>`<c r="${col(x)}${y+1}" t="inlineStr" s="${y?1:2}"><is><t xml:space="preserve">${esc(v)}</t></is></c>`).join("")}</row>`).join("")}</sheetData>${extra}</worksheet>`;
+  const widths=[18,48,18,18,18,18,16];
+  const example=[XL_HEAD,
+    ["ಕರ್ನಾಟಕ","ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?","ಬೆಂಗಳೂರು","ಮೈಸೂರು","ಹುಬ್ಬಳ್ಳಿ","ಮಂಗಳೂರು","1"],
+    ["ವಿಜ್ಞಾನ","ನೀರಿನ ರಾಸಾಯನಿಕ ಸೂತ್ರ ಯಾವುದು?","H₂O","CO₂","O₂","NaCl","2"],
+    ["ಗಣಿತ","2 ರ 10ನೇ ಘಾತ ಎಷ್ಟು?","1024","512","1000","2048","3"],
+    [],
+    ["ಸೂಚನೆ"],
+    ["","“ಪ್ರಶ್ನೆಗಳು” ಹಾಳೆಯ 2ನೇ ಸಾಲಿನಿಂದ ತುಂಬಿ. ಈ “ಮಾದರಿ” ಹಾಳೆ import ಆಗುವುದಿಲ್ಲ."],
+    ["","“ಸರಿ ಉತ್ತರ” ಕಾಲಮ್‌ನಲ್ಲಿ ಸರಿ ಉತ್ತರವನ್ನೇ ಬರೆಯಿರಿ. ಆಟದಲ್ಲಿ options ತಾನಾಗಿ ಅದಲು ಬದಲಾಗುತ್ತವೆ."],
+    ["","ಕಠಿಣತೆ: 1 ಸುಲಭ, 2 ಮಧ್ಯಮ, 3 ಕಠಿಣ. ಖಾಲಿ ಬಿಟ್ಟರೆ ಮಧ್ಯಮ."],
+    ["","ಚಿತ್ರಗಳನ್ನು Excel ನಿಂದ ಸೇರಿಸಲು ಆಗದು. Import ನಂತರ “ತಿದ್ದು” ಒತ್ತಿ ಹಾಕಿ."]];
+  const validation='<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="G2:G2000"><formula1>"1,2,3"</formula1></dataValidation></dataValidations>';
+  const over=(n,t)=>`<Override PartName="/xl/${n}" ContentType="${CT}${t}+xml"/>`;
+  const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${R}/${type}" Target="${target}"/>`;
+  return zip([
+    ["[Content_Types].xml",`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${over("workbook.xml","sheet.main")}${over("worksheets/sheet1.xml","worksheet")}${over("worksheets/sheet2.xml","worksheet")}${over("styles.xml","styles")}</Types>`],
+    ["_rels/.rels",`${X}<Relationships xmlns="${P}">${rel("rId1","officeDocument","xl/workbook.xml")}</Relationships>`],
+    ["xl/workbook.xml",`${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="ಪ್ರಶ್ನೆಗಳು" sheetId="1" r:id="rId1"/><sheet name="ಮಾದರಿ" sheetId="2" r:id="rId2"/></sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`${X}<Relationships xmlns="${P}">${rel("rId1","worksheet","worksheets/sheet1.xml")}${rel("rId2","worksheet","worksheets/sheet2.xml")}${rel("rId3","styles","styles.xml")}</Relationships>`],
+    /* style 1 = text format and wrapping, style 2 = heading */
+    ["xl/styles.xml",`${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE08A"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ["xl/worksheets/sheet1.xml",sheet([XL_HEAD],widths,validation)],
+    ["xl/worksheets/sheet2.xml",sheet(example,widths)]
+  ]);
+}
+$("xlTemplate").onclick=()=>{
+  const a=el("a",{href:URL.createObjectURL(xlTemplate()),download:"shatadhipati-questions.xlsx"});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 $("filter").onchange=drawList;$("search").oninput=drawList;
 $("delShown").onclick=()=>{const l=shown();if(!l.length||!confirm(`${l.length} ಪ್ರಶ್ನೆಗಳನ್ನು ಅಳಿಸಲೇ?`))return;S.questions=S.questions.filter(q=>!l.includes(q));save();drawList()};
