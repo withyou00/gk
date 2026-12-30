@@ -129,16 +129,20 @@ body.sideopen #stage{padding-bottom:44vh}
 }
 #pick{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding:6px;overflow:auto}
 #pkSetup{margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center}
-#pkPlay{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
-.pkRow{flex:1;display:flex;gap:6px;min-height:110px}
-.pkZone{flex:1;border:4px solid transparent;border-radius:18px;color:#fff;font-size:26px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-wrap:anywhere}
-.pkZone.top{transform:rotate(180deg)}
+#pkPlay{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;width:100%;max-width:1400px;margin:0 auto}
+#pkMid{text-align:center}
+#pkQ{font-weight:800;font-size:clamp(20px,3.2vw,44px)}
+#pkOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pkOpt{padding:14px;border-radius:40px;border:2px solid var(--line);background:#121954;color:#fff;font-size:clamp(17px,2.4vw,32px);font-weight:700;touch-action:manipulation}
+.pkOpt.no{background:var(--no);opacity:.45;text-decoration:line-through}
+.pkOpt.ok{background:var(--ok)}
+#pkMsg{color:var(--gold);font-weight:800;font-size:clamp(18px,2.6vw,34px);margin:4px 0}
+#pkZones{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px}
+.pkZone{height:30vh;min-height:110px;border:6px solid transparent;border-radius:22px;color:#fff;font-size:clamp(24px,3.5vw,52px);font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-wrap:anywhere}
+.pkZone small{display:block;font-size:.7em}
 .pkZone.win{border-color:#fff;box-shadow:0 0 28px #fff}
 .pkZone.off{opacity:.25}
-#pkMid{flex:0 1 auto;max-height:46%;overflow:auto;text-align:center}
-#pkQ{font-weight:800;font-size:18px}
-#pkOpts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;text-align:left;margin:6px 0}
-#pkMsg{color:var(--gold);font-weight:800;margin:4px 0}
+@media (orientation:portrait){#pkZones{grid-template-columns:1fr 1fr}.pkZone{height:16vh}}
 </style>
 </head>
 <body>
@@ -173,21 +177,19 @@ body.sideopen #stage{padding-bottom:44vh}
 <section id="pick" class="hide">
   <div id="pkSetup">
     <h2>⚡ ಆಯ್ಕೆ ಸುತ್ತು</h2>
-    <p class="muted">2 ರಿಂದ 4 ಮಕ್ಕಳ ಹೆಸರು ಹಾಕಿ. Mobile ಅನ್ನು ಮೇಜಿನ ಮೇಲೆ ಮಲಗಿಸಿ ಇಡಿ.</p>
+    <p class="muted">2 ರಿಂದ 4 ಮಕ್ಕಳ ಹೆಸರು ಹಾಕಿ</p>
     <input type="text" class="pkName" maxlength="20" placeholder="ಮಗು 1" aria-label="ಮಗು 1">
     <input type="text" class="pkName" maxlength="20" placeholder="ಮಗು 2" aria-label="ಮಗು 2">
     <input type="text" class="pkName" maxlength="20" placeholder="ಮಗು 3" aria-label="ಮಗು 3">
     <input type="text" class="pkName" maxlength="20" placeholder="ಮಗು 4" aria-label="ಮಗು 4">
+    <label>ಒತ್ತಿದ ನಂತರ ಉತ್ತರಿಸಲು ಸಮಯ<select id="pkTime"><option value="5">5 ಸೆಕೆಂಡ್</option><option value="10">10 ಸೆಕೆಂಡ್</option><option value="15">15 ಸೆಕೆಂಡ್</option></select></label>
     <button class="big gold" id="pkGo">ಸಿದ್ಧ ✔</button>
     <button class="btn small" id="pkBack">← ಹಿಂದೆ</button>
   </div>
   <div id="pkPlay" class="hide">
-    <div class="pkRow" id="pkTop"></div>
-    <div id="pkMid">
-      <div id="pkQ"></div><div id="pkOpts"></div><div id="pkMsg"></div>
-      <div class="row" id="pkActs" style="justify-content:center"></div>
-    </div>
-    <div class="pkRow" id="pkBot"></div>
+    <div class="row" id="pkActs" style="justify-content:center;margin-bottom:auto"></div>
+    <div id="pkMid"><div id="pkQ"></div><div id="pkOpts"></div><div id="pkMsg"></div></div>
+    <div id="pkZones"></div>
   </div>
 </section>
 
@@ -3611,11 +3613,11 @@ function drawView(){
 }
 /* ---------- selection round: up to 4 children, one screen, first touch wins ---------- */
 const PK_COLOR=["#c62839","#1668d6","#128a45","#b56a00"];
-let PK=null;      /* {names, q, order, state: ready|count|open|buzzed|done, win, out:Set, timer} */
+let PK=null;      /* {names, secs, q, order, state: ready|count|open|done, queue:[], out:Set, wrong:Set, left, timer} */
 const pkUsed=new Set();
 function pickSnapshot(){
   const on=PK&&!["ready","count"].includes(PK.state);
-  return{scr:"pick",title:on?PK.q.q:"ಆಯ್ಕೆ ಸುತ್ತು",opts:on?PK.order.map((o,i)=>"ABCD"[i]+") "+o):[],msg:PK?$("pkMsg").textContent:""};
+  return{scr:"pick",title:on?PK.q.q:"ಆಯ್ಕೆ ಸುತ್ತು",opts:on?PK.order.map((o,i)=>(PK.wrong.has(i)?"✘ ":"")+"ABCD"[i]+") "+o):[],msg:PK?$("pkMsg").textContent:""};
 }
 function pkQuestion(){
   let list=S.questions.filter(q=>!q.img&&!pkUsed.has(q.id));
@@ -3624,48 +3626,76 @@ function pkQuestion(){
   const easy=list.filter(q=>LV(q.level)===1),q=shuffle(easy.length?easy:list)[0];
   pkUsed.add(q.id);return q;
 }
-function pkReset(){if(PK)clearTimeout(PK.timer);PK=null;$("pkPlay").classList.add("hide");$("pkSetup").classList.remove("hide")}
+const pkStop=()=>{if(PK){clearTimeout(PK.timer);PK.timer=0}};
+function pkReset(){pkStop();PK=null;$("pkPlay").classList.add("hide");$("pkSetup").classList.remove("hide")}
 function pkRound(){
-  clearTimeout(PK.timer);
+  pkStop();
   const q=pkQuestion();if(!q){pkReset();return toast("ಚಿತ್ರವಿಲ್ಲದ ಪ್ರಶ್ನೆಗಳು ಇಲ್ಲ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಸೇರಿಸಿ")}
-  PK.q=q;PK.order=shuffle(q.o);PK.state="ready";PK.win=-1;PK.out=new Set();pkDraw();
+  PK.q=q;PK.order=shuffle(q.o);PK.state="ready";PK.queue=[];PK.out=new Set();PK.wrong=new Set();PK.winner=-1;pkDraw();
 }
 function pkCount(n){
   if(!PK)return;
   if(!n){PK.state="open";return pkDraw()}
   PK.state="count";PK.n=n;pkDraw();PK.timer=setTimeout(()=>pkCount(n-1),800);
 }
+/* answering clock for the child whose turn it is */
+function pkClock(){PK.left=PK.secs;pkTick()}
+function pkTick(){
+  if(!PK||PK.state!=="open"||!PK.queue.length)return;
+  if(PK.left<=0)return pkNext("⏰ ಸಮಯ ಮುಗಿಯಿತು. ");
+  pkDraw();PK.left--;PK.timer=setTimeout(pkTick,1000);
+}
+/* the child at the head of the line failed: the turn moves to whoever pressed next */
+function pkNext(why){
+  pkStop();PK.out.add(PK.queue.shift());
+  if(PK.out.size>=PK.names.length){PK.state="done";pkDraw();return}
+  toast(why+(PK.queue.length?PK.names[PK.queue[0]]+" ಅವರ ಸರದಿ":"ಉಳಿದವರು ಒತ್ತಿ"));
+  if(PK.queue.length)pkClock();else pkDraw();
+}
+function pkAnswer(i){
+  if(!PK||PK.state!=="open"||!PK.queue.length||PK.wrong.has(i))return;
+  if(PK.order[i]===PK.q.o[0]){pkStop();PK.winner=PK.queue[0];PK.state="done";play("lock");return pkDraw()}
+  PK.wrong.add(i);pkNext("✘ ತಪ್ಪು. ");
+}
 function pkDraw(){
-  const p=PK,show=!["ready","count"].includes(p.state);
+  const p=PK,show=!["ready","count"].includes(p.state),turn=p.queue.length?p.queue[0]:-1;
   $("pkQ").textContent=show?p.q.q:"";
-  $("pkOpts").replaceChildren(...(show?p.order.map((o,i)=>el("div",{textContent:"ABCD"[i]+") "+o})):[]));
-  $("pkMsg").textContent=p.state==="ready"?"ನಿಮ್ಮ ಬಣ್ಣದ ಭಾಗದ ಹತ್ತಿರ ಕೈ ಇಡಿ":p.state==="count"?String(p.n):p.state==="open"?"ಉತ್ತರ ಗೊತ್ತಿದ್ದರೆ ಒತ್ತಿ!":p.state==="buzzed"?p.names[p.win]+" ಮೊದಲು ಒತ್ತಿದರು. ಉತ್ತರ ಹೇಳಿ":"🎉 "+p.names[p.win]+" hot seat ಗೆ!";
+  $("pkOpts").replaceChildren(...(show?p.order.map((o,i)=>{
+    const ok=p.state==="done"&&o===p.q.o[0];
+    const b=el("button",{className:"pkOpt"+(p.wrong.has(i)?" no":ok?" ok":""),textContent:"ABCD"[i]+") "+o,disabled:p.state!=="open"||turn<0||p.wrong.has(i)});
+    b.onclick=()=>pkAnswer(i);return b}):[]));
+  $("pkMsg").textContent=p.state==="ready"?"ನಿಮ್ಮ ಬಣ್ಣದ ಗುಂಡಿಯ ಹತ್ತಿರ ಕೈ ಇಡಿ":p.state==="count"?String(p.n):
+    p.state==="done"?(p.winner>=0?"🎉 "+p.names[p.winner]+" hot seat ಗೆ!":"ಯಾರೂ ಸರಿ ಹೇಳಲಿಲ್ಲ"):
+    turn<0?"ಉತ್ತರ ಗೊತ್ತಿದ್ದರೆ ನಿಮ್ಮ ಹೆಸರು ಒತ್ತಿ!":p.names[turn]+", ಉತ್ತರ ಒತ್ತಿ ⏱ "+p.left;
   const acts=[];
   if(p.state==="ready")acts.push(button("▶ ಪ್ರಶ್ನೆ ತೋರಿಸಿ",()=>pkCount(3),"gold"));
-  if(p.state==="buzzed")acts.push(button("✔ ಸರಿ",()=>{PK.state="done";play("lock");pkDraw()},"gold"),
-    button("✘ ತಪ್ಪು",()=>{PK.out.add(PK.win);PK.win=-1;if(PK.out.size>=PK.names.length){toast("ಯಾರೂ ಸರಿ ಹೇಳಲಿಲ್ಲ. ಹೊಸ ಪ್ರಶ್ನೆ");return pkRound()}PK.state="open";pkDraw()},"red"),
-    button("👁 ಉತ್ತರ",()=>toast("ಸರಿ ಉತ್ತರ: "+"ABCD"[PK.order.indexOf(PK.q.o[0])]+") "+PK.q.o[0]),"small"));
-  if(p.state==="done")acts.push(button("🎤 Hot seat ಆಟಕ್ಕೆ",()=>{const n=PK.names[PK.win];pkReset();showHost();$("player").value=n},"gold"));
-  if(p.state==="open")acts.push(button("ಬೇರೆ ಪ್ರಶ್ನೆ",pkRound,"small"));
+  if(p.winner>=0)acts.push(button("🎤 Hot seat ಆಟಕ್ಕೆ",()=>{const n=PK.names[PK.winner];pkReset();showHost();$("player").value=n},"gold"));
+  if(p.state==="open"||p.state==="done")acts.push(button("ಬೇರೆ ಪ್ರಶ್ನೆ",pkRound,"small"));
   acts.push(button("✕",()=>{pkReset();showHost()},"small"));
   $("pkActs").replaceChildren(...acts);
-  [...document.querySelectorAll(".pkZone")].forEach(z=>{const i=+z.dataset.i;z.classList.toggle("win",p.win===i);z.classList.toggle("off",p.out.has(i)||(p.win>=0&&p.win!==i))});
+  [...$("pkZones").children].forEach(z=>{
+    const i=+z.dataset.i,pos=p.queue.indexOf(i);
+    z.classList.toggle("win",p.winner>=0?p.winner===i:turn===i);
+    z.classList.toggle("off",p.out.has(i)||(p.winner>=0&&p.winner!==i));
+    z.querySelector("small").textContent=p.winner<0&&pos>=0?String(pos+1):"";
+  });
 }
+/* every press is remembered in the order it arrived */
 function pkBuzz(i){
-  if(!PK||PK.state!=="open"||PK.out.has(i))return;
-  PK.state="buzzed";PK.win=i;play("lock");navigator.vibrate?.(150);pkDraw();
+  if(!PK||PK.state!=="open"||PK.out.has(i)||PK.queue.includes(i))return;
+  PK.queue.push(i);navigator.vibrate?.(150);
+  if(PK.queue.length===1){play("lock");pkClock()}else pkDraw();
 }
 $("pkOpen").onclick=()=>{hush();pkReset();show("pick")};
 $("pkBack").onclick=()=>{pkReset();showHost()};
 $("pkGo").onclick=()=>{
   const names=[...document.querySelectorAll(".pkName")].map(i=>i.value.trim()).filter(Boolean);
   if(names.length<2)return toast("ಕನಿಷ್ಠ 2 ಹೆಸರು ಹಾಕಿ");
-  PK={names};
-  const zone=(i,top)=>{const b=el("button",{className:"pkZone"+(top?" top":""),textContent:names[i]});b.dataset.i=i;b.style.background=PK_COLOR[i];
-    b.addEventListener("pointerdown",e=>{e.preventDefault();pkBuzz(i)});b.addEventListener("contextmenu",e=>e.preventDefault());return b};
-  const half=Math.ceil(names.length/2);
-  $("pkBot").replaceChildren(...names.slice(0,half).map((_,i)=>zone(i,false)));
-  $("pkTop").replaceChildren(...names.slice(half).map((_,i)=>zone(i+half,true)));
+  PK={names,secs:+$("pkTime").value};
+  $("pkZones").style.setProperty("--n",names.length);
+  $("pkZones").replaceChildren(...names.map((n,i)=>{
+    const b=el("button",{className:"pkZone"},el("span",{textContent:n}),el("small"));b.dataset.i=i;b.style.background=PK_COLOR[i];
+    b.addEventListener("pointerdown",e=>{e.preventDefault();pkBuzz(i)});b.addEventListener("contextmenu",e=>e.preventDefault());return b}));
   $("pkSetup").classList.add("hide");$("pkPlay").classList.remove("hide");pkRound();
 };
 
